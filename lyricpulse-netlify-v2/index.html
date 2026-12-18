@@ -1,0 +1,3295 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LyricPulse — YouTube 歌詞與 AI 歌翻譯工作室（泰文首選）</title>
+  <meta name="description" content="貼上 YouTube 連結即刻搵歌詞並翻譯成泰文或其他語言；AI 歌／冷門歌可切換 AI 聽歌模式轉錄並翻譯。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #070b14;
+      --bg-surface: #0f1626;
+      --bg-elevated: #151e33;
+      --bg-input: #0a101d;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --accent-border: rgba(16, 185, 129, 0.38);
+      --teal: #14b8a6;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.12);
+      --amber-border: rgba(245, 158, 11, 0.38);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.12);
+      --rose-border: rgba(244, 63, 94, 0.38);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.12);
+      --sky-border: rgba(56, 189, 248, 0.35);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --font-sans: 'Inter', 'Noto Sans TC', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background:
+        radial-gradient(ellipse 80% 50% at 15% -5%, rgba(16, 185, 129, 0.12), transparent 60%),
+        radial-gradient(ellipse 65% 45% at 90% 5%, rgba(56, 189, 248, 0.08), transparent 55%),
+        var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 18px 64px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 0 22px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
+      flex-shrink: 0;
+    }
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand-title {
+      font-size: 1.32rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: #fcd34d;
+      border: 1px solid var(--amber-border);
+    }
+    .brand-sub {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .engine-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(15, 22, 38, 0.85);
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 500;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    }
+    .engine-pill:hover {
+      border-color: var(--accent-border);
+      background: var(--bg-elevated);
+      transform: translateY(-1px);
+    }
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+      flex-shrink: 0;
+    }
+    .engine-pill.ready .status-dot {
+      background: var(--accent);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+    }
+
+    /* Glass Panels */
+    .panel {
+      background: rgba(15, 22, 38, 0.82);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Tabs */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .tabs-group {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { color: var(--text-primary); }
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: #6ee7b7;
+      border: 1px solid var(--accent-border);
+      font-weight: 600;
+    }
+    .tab-btn.amber-active {
+      background: var(--amber-soft);
+      color: #fcd34d;
+      border: 1px solid var(--amber-border);
+      font-weight: 600;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn:hover:not(:disabled) {
+      background: #1d2842;
+      border-color: rgba(148, 163, 184, 0.45);
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #0d9488);
+      border-color: transparent;
+      color: #042117;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.28);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #34d399, #14b8a6);
+      transform: translateY(-1px);
+    }
+    .btn-amber {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-color: transparent;
+      color: #231400;
+      font-weight: 700;
+    }
+    .btn-amber:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+    .btn-danger {
+      background: var(--rose-soft);
+      border-color: var(--rose-border);
+      color: #fda4af;
+    }
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-secondary);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: rgba(148, 163, 184, 0.1);
+      color: var(--text-primary);
+    }
+
+    /* Inputs */
+    .label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+    .textarea {
+      min-height: 155px;
+      resize: vertical;
+      line-height: 1.65;
+    }
+    .url-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .url-row { grid-template-columns: 1fr; }
+    }
+
+    /* Demo chips */
+    .chips-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .chips-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .chip:hover {
+      border-color: var(--accent-border);
+      color: #6ee7b7;
+      background: var(--accent-soft);
+    }
+
+    /* Custom manual search row */
+    .refine-search-box {
+      margin-top: 14px;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(10, 16, 29, 0.65);
+      border: 1px dashed var(--border-strong);
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+    @media (max-width: 720px) {
+      .refine-search-box { grid-template-columns: 1fr; }
+    }
+
+    /* Banners / Callouts */
+    .banner {
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.87rem;
+    }
+    .banner-body { flex: 1; min-width: 240px; }
+    .banner-title { font-weight: 600; margin-bottom: 3px; display: flex; align-items: center; gap: 6px; }
+    .banner-amber {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #fde68a;
+    }
+    .banner-sky {
+      background: var(--sky-soft);
+      border: 1px solid var(--sky-border);
+      color: #bae6fd;
+    }
+    .banner-rose {
+      background: var(--rose-soft);
+      border: 1px solid var(--rose-border);
+      color: #fecdd3;
+    }
+    .banner-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    /* AI Upload / Mic section */
+    .audio-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 760px) {
+      .audio-grid { grid-template-columns: 1fr; }
+    }
+    .dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 26px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: rgba(10, 16, 29, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--amber);
+      background: rgba(245, 158, 11, 0.08);
+    }
+    .mic-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      background: rgba(10, 16, 29, 0.55);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .wave-canvas {
+      width: 100%;
+      height: 52px;
+      border-radius: 8px;
+      background: rgba(7, 11, 20, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.1);
+    }
+    .file-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: #6ee7b7;
+      font-size: 0.82rem;
+    }
+
+    /* Translation Settings Bar */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1.1fr 1.2fr 0.95fr;
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    @media (max-width: 900px) {
+      .settings-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 520px) {
+      .settings-grid { grid-template-columns: 1fr; }
+    }
+    .toggle-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      cursor: pointer;
+      height: 45px;
+    }
+    .toggle-card input { display: none; }
+    .switch {
+      width: 38px;
+      height: 22px;
+      border-radius: 999px;
+      background: #334155;
+      position: relative;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+    .switch::after {
+      content: "";
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #f8fafc;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.2s;
+    }
+    .toggle-card input:checked + .switch {
+      background: var(--accent);
+    }
+    .toggle-card input:checked + .switch::after {
+      transform: translateX(16px);
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 18px;
+      margin-top: 18px;
+      align-items: start;
+    }
+    @media (max-width: 940px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .player-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #050811;
+      border: 1px solid var(--border);
+    }
+    .player-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .player-placeholder {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      padding: 18px;
+      text-align: center;
+    }
+    .track-meta {
+      margin-top: 14px;
+    }
+    .track-title {
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+    .track-artist {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+    .meta-table {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .meta-key { color: var(--text-muted); }
+    .meta-pill {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 500;
+      font-size: 0.76rem;
+      background: var(--sky-soft);
+      color: #7dd3fc;
+      border: 1px solid var(--sky-border);
+      max-width: 195px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .meta-pill.emerald {
+      background: var(--accent-soft);
+      color: #6ee7b7;
+      border-color: var(--accent-border);
+    }
+    .meta-pill.amber {
+      background: var(--amber-soft);
+      color: #fcd34d;
+      border-color: var(--amber-border);
+    }
+
+    .sidebar-actions {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    /* Candidate switcher */
+    .alt-results {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .alt-list {
+      display: grid;
+      gap: 6px;
+      margin-top: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .alt-item {
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(10, 16, 29, 0.55);
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.15s;
+    }
+    .alt-item:hover {
+      border-color: var(--accent-border);
+      background: var(--bg-elevated);
+    }
+    .alt-item.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .alt-item strong { display: block; color: var(--text-primary); }
+    .alt-item span { color: var(--text-secondary); font-size: 0.75rem; }
+
+    /* Lyrics Toolbar */
+    .lyrics-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .seg {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .seg button.active {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* Progress bar */
+    .progress-box {
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(10, 16, 29, 0.72);
+      border: 1px solid var(--border);
+    }
+    .progress-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+    .progress-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #38bdf8);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 56px 20px;
+      color: var(--text-secondary);
+    }
+    .empty-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 14px;
+      color: var(--text-muted);
+    }
+    .empty-state h3 {
+      color: var(--text-primary);
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+    .empty-state p {
+      max-width: 440px;
+      margin: 0 auto;
+      font-size: 0.88rem;
+    }
+
+    /* Lyrics display */
+    .lyrics-container {
+      max-height: 68vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .lyrics-container::-webkit-scrollbar { width: 7px; }
+    .lyrics-container::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+    }
+
+    .lyric-line {
+      padding: 11px 14px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      transition: background 0.15s, border-color 0.15s;
+      margin-bottom: 4px;
+    }
+    .lyric-line:hover {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: rgba(148, 163, 184, 0.12);
+    }
+    .lyric-line.spacer {
+      height: 16px;
+      padding: 0;
+      margin: 0;
+      pointer-events: none;
+    }
+    .lyric-ts {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      background: rgba(148, 163, 184, 0.1);
+      padding: 1px 6px;
+      border-radius: 5px;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    .lyric-orig {
+      font-size: 0.96rem;
+      color: #cbd5e1;
+      line-height: 1.55;
+      word-break: break-word;
+    }
+    .lyric-trans {
+      font-size: 1.08rem;
+      color: #6ee7b7;
+      font-weight: 500;
+      margin-top: 4px;
+      line-height: 1.72;
+      word-break: break-word;
+    }
+    .lyric-roman {
+      font-size: 0.82rem;
+      color: #93c5fd;
+      margin-top: 2px;
+      font-style: italic;
+      opacity: 0.92;
+    }
+    .lyric-pending {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Side-by-side mode */
+    .side-header {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 6px 14px 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .side-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 640px) {
+      .side-grid, .side-header { grid-template-columns: 1fr; gap: 4px; }
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.76);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      background: #0f172a;
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-title { font-size: 1.12rem; font-weight: 700; }
+    .modal-field { margin-bottom: 14px; }
+    .help-text {
+      font-size: 0.79rem;
+      color: var(--text-secondary);
+      margin-top: 5px;
+      line-height: 1.5;
+    }
+    .help-text a { color: #38bdf8; text-decoration: underline; }
+
+    /* Toast */
+    .toast-stack {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 1200;
+      max-width: min(390px, calc(100vw - 36px));
+    }
+    .toast {
+      padding: 12px 15px;
+      border-radius: 12px;
+      background: #1e293b;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      font-size: 0.85rem;
+      line-height: 1.45;
+      animation: slideIn 0.22s ease;
+    }
+    .toast.success { border-color: var(--accent-border); background: #0c261e; color: #a7f3d0; }
+    .toast.warning { border-color: var(--amber-border); background: #2b1d07; color: #fde68a; }
+    .toast.error { border-color: var(--rose-border); background: #2c0b16; color: #fecdd3; }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hidden { display: none !important; }
+    .spin {
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .footer-note {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      margin-top: 28px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#042117" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"/>
+            <circle cx="6" cy="18" r="3"/>
+            <circle cx="18" cy="16" r="3"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <span class="brand-title">LyricPulse</span>
+            <span class="brand-badge">泰文首選</span>
+          </div>
+          <div class="brand-sub">YouTube 歌詞搜尋 × 免費基礎翻譯 × Gemini AI 聽歌多語言工作室</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="engineBtn" class="engine-pill" type="button" title="設定 Gemini API Key 或檢視引擎狀態">
+          <span class="status-dot"></span>
+          <span id="engineStatusText">連線 Netlify 後端檢查中…</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Control Panel -->
+    <section class="panel">
+      <div class="tabs-bar">
+        <div class="tabs-group" role="tablist">
+          <button id="tabYoutube" class="tab-btn active" type="button" role="tab">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
+            貼連結自動聽歌／搵詞
+          </button>
+          <button id="tabAiAudio" class="tab-btn" type="button" role="tab">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+            AI 歌／AI 聽歌模式
+          </button>
+          <button id="tabManual" class="tab-btn" type="button" role="tab">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            手動貼上歌詞
+          </button>
+        </div>
+
+        <button id="openSettingsLink" class="btn btn-sm btn-ghost" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          AI / API 設定
+        </button>
+      </div>
+
+      <!-- TAB 1: YouTube / Direct Audio / AI Music Link -->
+      <div id="panelYoutube">
+        <label class="label" for="youtubeInput">貼上歌曲連結（支援 YouTube、Suno、Udio、直連 .mp3/.m4a/.wav 音檔，或直接打歌名）</label>
+        <div class="url-row">
+          <input id="youtubeInput" class="input" type="text" placeholder="貼上 YouTube / Suno / Udio / .mp3 連結，直接自動聽歌翻譯" />
+          <button id="searchBtn" class="btn btn-primary" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            自動搵詞／聽歌翻譯
+          </button>
+        </div>
+        <label style="display:inline-flex;align-items:center;gap:7px;font-size:0.79rem;color:var(--text-secondary);margin-top:9px;cursor:pointer;">
+          <input id="forceAiListen" type="checkbox" style="accent-color:var(--accent);" />
+          跳過網上歌詞庫，強制直接用 AI 聽歌轉錄（適合翻唱／AI 歌／歌詞庫易錯配版本）
+        </label>
+
+        <div class="chips-row">
+          <span class="chips-label">一鍵測試熱門歌曲：</span>
+          <button class="chip" type="button" data-url="https://www.youtube.com/watch?v=JGwWNGJdvx8">Ed Sheeran - Shape of You</button>
+          <button class="chip" type="button" data-url="https://www.youtube.com/watch?v=x8VYWazR5mE">YOASOBI - 夜に駆ける</button>
+          <button class="chip" type="button" data-url="https://youtu.be/YycDCuLiZnc">陳奕迅 - Shall We Talk</button>
+          <button class="chip" type="button" data-url="https://www.youtube.com/watch?v=bu7nU9Mhpyo">周杰倫 - 告白氣球</button>
+        </div>
+
+        <!-- Custom Editable Search Query -->
+        <div id="refineSearchBox" class="refine-search-box hidden">
+          <div>
+            <label class="label" for="customTrackInput">歌名（可手動修改再搜）</label>
+            <input id="customTrackInput" class="input" type="text" placeholder="例如：Shall We Talk" />
+          </div>
+          <div>
+            <label class="label" for="customArtistInput">歌手（選填）</label>
+            <input id="customArtistInput" class="input" type="text" placeholder="例如：Eason Chan 或 陳奕迅" />
+          </div>
+          <button id="retrySearchBtn" class="btn" type="button">重新搜尋歌詞</button>
+        </div>
+
+        <!-- Status Alert Banner -->
+        <div id="searchAlert" class="banner banner-amber hidden">
+          <div class="banner-body">
+            <div class="banner-title" id="searchAlertTitle"></div>
+            <div id="searchAlertDesc"></div>
+          </div>
+          <div class="banner-actions" id="searchAlertActions"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: AI Audio Listening -->
+      <div id="panelAiAudio" class="hidden">
+        <div id="aiKeyNotice" class="banner banner-sky" style="margin-top: 0; margin-bottom: 14px;">
+          <div class="banner-body">
+            <div class="banner-title">尚未偵測到已設定嘅 AI 後端或 API Key</div>
+            <div>請先喺 Netlify 環境變數設定 <code>GEMINI_API_KEY</code>（免 VPN、免逐次輸入 Key），或者按右邊「AI 設定」填入備用本機 Key。</div>
+          </div>
+          <div class="banner-actions">
+            <button id="aiNoticeKeyBtn" class="btn btn-primary btn-sm" type="button">打開 AI 設定</button>
+          </div>
+        </div>
+
+        <div class="audio-grid">
+          <div>
+            <div id="dropzone" class="dropzone" tabindex="0">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <strong style="font-size: 0.96rem;">拖放 AI 歌音檔至此，或撳一下揀檔</strong>
+              <span style="font-size: 0.8rem; color: var(--text-secondary);">支援 MP3 / WAV / M4A / OGG / WEBM / FLAC（經後端代理建議 4MB 以內；本機直連 18MB 以內）</span>
+              <div id="audioFileInfo" class="hidden"></div>
+            </div>
+            <input id="audioFileInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.webm,.flac,.aac" class="hidden" />
+          </div>
+
+          <div class="mic-card">
+            <div>
+              <strong style="font-size: 0.94rem;">即時開咪播放俾 AI 聽</strong>
+              <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 3px;">直接播緊 YouTube AI 歌？撳開始錄音對住喇叭收音（建議錄副歌或 30–120 秒效果最準）。</p>
+            </div>
+            <canvas id="waveCanvas" class="wave-canvas" width="380" height="52"></canvas>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+              <button id="recordBtn" class="btn btn-amber btn-sm" type="button">開始錄音</button>
+              <span id="recordTimer" style="font-variant-numeric: tabular-nums; font-size: 0.86rem; color: var(--text-secondary);">00:00</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; align-items: center;">
+          <button id="clearAudioBtn" class="btn btn-sm hidden" type="button">清除音檔</button>
+          <button id="transcribeBtn" class="btn btn-primary" type="button" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            用 Gemini AI 聽歌轉歌詞並翻譯
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 3: Manual Paste -->
+      <div id="panelManual" class="hidden">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+          <div>
+            <label class="label" for="manualTitleInput">歌名（選填）</label>
+            <input id="manualTitleInput" class="input" type="text" placeholder="例如：My AI Song" />
+          </div>
+          <div>
+            <label class="label" for="manualArtistInput">歌手／創作者（選填）</label>
+            <input id="manualArtistInput" class="input" type="text" placeholder="例如：Suno / 自己" />
+          </div>
+        </div>
+        <label class="label" for="manualLyricsInput">貼上原文歌詞（每行一句，支援自動去掉時間軸 [00:12.34]）</label>
+        <textarea id="manualLyricsInput" class="textarea" placeholder="直接喺度貼上歌詞..."></textarea>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px;">
+          <button id="translateManualBtn" class="btn btn-primary" type="button">開始翻譯歌詞</button>
+        </div>
+      </div>
+
+      <!-- Translation Settings -->
+      <div class="settings-grid">
+        <div>
+          <label class="label" for="targetLang">目標翻譯語言（預設泰文）</label>
+          <select id="targetLang" class="select">
+            <option value="th" selected>🇹🇭 泰文 (ภาษาไทย) — 首選</option>
+            <option value="zh-HK">🇭🇰 廣東話 (繁體中文)</option>
+            <option value="zh-TW">🇹🇼 國語 / 繁體中文</option>
+            <option value="en">🇬🇧 英文 (English)</option>
+            <option value="ja">🇯🇵 日文 (日本語)</option>
+            <option value="ko">🇰🇷 韓文 (한국어)</option>
+            <option value="vi">🇻🇳 越南文 (Tiếng Việt)</option>
+            <option value="id">🇮🇩 印尼文 (Bahasa Indonesia)</option>
+            <option value="es">🇪🇸 西班牙文 (Español)</option>
+            <option value="fr">🇫🇷 法文 (Français)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="label" for="sourceLang">原曲語言</label>
+          <select id="sourceLang" class="select">
+            <option value="auto" selected>自動偵測</option>
+            <option value="en">英文 (English)</option>
+            <option value="zh-TW">中文／廣東話</option>
+            <option value="ja">日文 (日本語)</option>
+            <option value="ko">韓文 (한국어)</option>
+            <option value="th">泰文 (ภาษาไทย)</option>
+            <option value="vi">越南文</option>
+            <option value="es">西班牙文</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="label" for="transStyle">翻譯風格（Gemini AI 模式）</label>
+          <select id="transStyle" class="select">
+            <option value="natural" selected>自然歌詞語感（保留情感與流暢度）</option>
+            <option value="literal">貼近原意直譯（適合學外語對照）</option>
+            <option value="poetic">詩意優美改寫（更富畫面感）</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="label" for="showRoman">顯示發音羅馬拼音</label>
+          <label class="toggle-card">
+            <span style="font-size: 0.82rem; color: var(--text-secondary);">AI 泰/日/韓拼音</span>
+            <input id="showRoman" type="checkbox" checked />
+            <span class="switch"></span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workspace Grid -->
+    <section class="workspace">
+      <!-- Left Sidebar -->
+      <aside class="panel">
+        <div class="player-wrap" id="playerWrap">
+          <div class="player-placeholder">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
+            <span>貼上 YouTube 連結後會喺度顯示播放器</span>
+          </div>
+        </div>
+
+        <div class="track-meta">
+          <div class="track-title" id="displayTitle">尚未載入歌曲</div>
+          <div class="track-artist" id="displayArtist">貼上連結或揀一首熱門歌開始測試</div>
+        </div>
+
+        <div class="meta-table">
+          <div class="meta-row">
+            <span class="meta-key">歌詞來源</span>
+            <span class="meta-pill" id="metaSource">—</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-key">翻譯引擎</span>
+            <span class="meta-pill amber" id="metaEngine">—</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-key">偵測原曲語言</span>
+            <span class="meta-pill emerald" id="metaLang">—</span>
+          </div>
+        </div>
+
+        <div class="sidebar-actions">
+          <button id="retranslateBtn" class="btn" type="button" disabled>套用新語言／設定即時重譯</button>
+          <button id="editLyricsBtn" class="btn btn-sm" type="button" disabled>修改原文歌詞並重新翻譯</button>
+          <a id="openGoogleTransBtn" class="btn btn-sm hidden" href="https://translate.google.com/" target="_blank" rel="noopener noreferrer">用 Google 翻譯打開全文 ↗</a>
+        </div>
+
+        <!-- Alternative LRCLIB Matches -->
+        <div id="altResultsBox" class="alt-results hidden">
+          <div style="font-size: 0.79rem; color: var(--text-secondary); font-weight: 600;">其他相符歌詞版本（點擊切換）：</div>
+          <div id="altList" class="alt-list"></div>
+        </div>
+      </aside>
+
+      <!-- Right Lyrics Panel -->
+      <main class="panel">
+        <div class="lyrics-toolbar">
+          <div class="toolbar-left">
+            <div class="seg">
+              <button id="viewStacked" class="active" type="button">逐句對照</button>
+              <button id="viewSide" type="button">左右並排</button>
+            </div>
+            <label id="tsToggleWrap" class="hidden" style="display:inline-flex;align-items:center;gap:6px;font-size:0.78rem;color:var(--text-secondary);cursor:pointer;padding:4px 8px;">
+              <input id="showTs" type="checkbox" style="accent-color: var(--accent);" />
+              顯示時間軸
+            </label>
+          </div>
+
+          <div class="toolbar-right">
+            <button id="copyBothBtn" class="btn btn-sm" type="button" disabled>複製雙語</button>
+            <button id="copyTransBtn" class="btn btn-sm" type="button" disabled>只複製譯文</button>
+            <button id="copyOrigBtn" class="btn btn-sm" type="button" disabled>只複製原文</button>
+            <button id="downloadTxtBtn" class="btn btn-sm" type="button" disabled>下載 TXT</button>
+            <button id="downloadLrcBtn" class="btn btn-sm hidden" type="button">下載 LRC</button>
+          </div>
+        </div>
+
+        <!-- Progress -->
+        <div id="progressBox" class="progress-box hidden">
+          <div class="progress-text">
+            <span id="progressLabel">處理中...</span>
+            <span id="progressPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <!-- Error/Info inline banner inside lyrics area -->
+        <div id="transBanner" class="banner banner-sky hidden" style="margin-top: 0; margin-bottom: 12px;">
+          <div class="banner-body">
+            <div class="banner-title" id="transBannerTitle"></div>
+            <div id="transBannerDesc"></div>
+          </div>
+          <div class="banner-actions" id="transBannerActions"></div>
+        </div>
+
+        <!-- Lyrics Content -->
+        <div id="lyricsEmpty" class="empty-state">
+          <div class="empty-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+          </div>
+          <h3>準備好翻譯你嘅歌詞</h3>
+          <p>貼上 YouTube 連結即可從 LRCLIB／Lyrics.ovh 搜尋現成歌詞；即使未設定 API Key，都會即刻顯示原文並嘗試用免費基礎引擎翻譯成泰文。</p>
+        </div>
+
+        <div id="lyricsOutput" class="lyrics-container hidden"></div>
+      </main>
+    </section>
+
+    <footer class="footer-note">
+      LyricPulse · Netlify Functions 後端代理版（免 VPN · API Key 存放於伺服器環境變數，絕不會寫死於網頁原始碼）<br />
+      歌詞搜尋來源：LRCLIB / Lyrics.ovh · 免費基礎翻譯：MyMemory · AI 翻譯與 AI 聽歌：Google Gemini API
+    </footer>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">AI 與後端代理設定</div>
+        <button id="closeSettingsBtn" class="btn btn-sm btn-ghost" type="button">✕</button>
+      </div>
+
+      <div id="backendStatusCard" class="banner banner-sky" style="margin-top: 0; margin-bottom: 16px;">
+        <div class="banner-body" style="font-size: 0.83rem;">
+          <div class="banner-title" id="backendStatusTitle">檢查 Netlify 後端狀態中...</div>
+          <div id="backendStatusDesc">載入時會自動連接 /.netlify/functions/gemini。</div>
+        </div>
+      </div>
+
+      <div id="accessPwdField" class="modal-field">
+        <label class="label" for="accessPasswordInput">網站存取密碼（若 Netlify 已設 ACCESS_PASSWORD 先需填寫）</label>
+        <div style="display: flex; gap: 8px;">
+          <input id="accessPasswordInput" class="input" type="password" placeholder="輸入後端存取密碼..." autocomplete="off" />
+          <button id="togglePwdVisBtn" class="btn btn-sm" type="button">顯示</button>
+        </div>
+        <div class="help-text">密碼只會儲存喺你自己部機嘅瀏覽器（localStorage）。</div>
+      </div>
+
+      <div class="modal-field">
+        <label class="label" for="modelSelect">Gemini 模型</label>
+        <select id="modelSelect" class="select">
+          <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite（推薦：新 Key 適用、快、支援聽歌）</option>
+          <option value="auto">自動挑選 Google API 最新可用 Flash 模型</option>
+          <option value="gemini-2.5-flash">gemini-2.5-flash（僅舊帳戶相容，新 Key 會報 404）</option>
+          <option value="custom">自訂模型名稱...</option>
+        </select>
+        <input id="customModelInput" class="input hidden" type="text" placeholder="輸入模型名稱，例如 gemini-3.5-flash-lite" style="margin-top: 8px;" />
+        <div class="help-text">如果 Netlify 環境變數已設 <code>GEMINI_MODEL</code>，後端會優先使用環境變數設定。</div>
+      </div>
+
+      <details id="advancedApiDetails" style="margin-bottom: 14px; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: rgba(10,16,29,0.55);">
+        <summary style="cursor: pointer; font-size: 0.84rem; font-weight: 600; color: var(--text-secondary);">進階備用：本機直連 API Key ／ 自訂 Proxy URL（一般唔使填）</summary>
+        <div class="modal-field" style="margin-top: 12px;">
+          <label class="label" for="apiKeyInput">Google Gemini API Key（只限無後端時本機直連，香港需 VPN）</label>
+          <div style="display: flex; gap: 8px;">
+            <input id="apiKeyInput" class="input" type="password" placeholder="AIzaSy..." autocomplete="off" />
+            <button id="toggleKeyVisBtn" class="btn btn-sm" type="button">顯示</button>
+          </div>
+          <div class="help-text">
+            去 <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a> 申請。若已用 Netlify 後端環境變數 <code>GEMINI_API_KEY</code>，呢格請留空。
+          </div>
+        </div>
+
+        <div class="modal-field" style="margin-bottom: 0;">
+          <label class="label" for="proxyUrlInput">自訂後端代理網址 Proxy URL（留空即自動用 /.netlify/functions/gemini）</label>
+          <input id="proxyUrlInput" class="input" type="url" placeholder="例如：https://你的網站.netlify.app/.netlify/functions/gemini" />
+        </div>
+      </details>
+
+      <div id="testResultBox" class="banner hidden" style="margin-bottom: 14px;">
+        <div class="banner-body" id="testResultText"></div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+        <div style="display: flex; gap: 8px;">
+          <button id="testApiBtn" class="btn btn-sm" type="button">測試連線</button>
+          <button id="clearApiBtn" class="btn btn-sm btn-danger" type="button">清除本機設定</button>
+        </div>
+        <button id="saveSettingsBtn" class="btn btn-primary btn-sm" type="button">儲存設定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Lyrics Modal -->
+  <div id="editModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">修改原文歌詞並重新翻譯</div>
+        <button id="closeEditBtn" class="btn btn-sm btn-ghost" type="button">✕</button>
+      </div>
+      <div class="modal-field">
+        <label class="label" for="editLyricsArea">可直接修正錯字、刪走多餘段落再按重譯：</label>
+        <textarea id="editLyricsArea" class="textarea" style="min-height: 280px;"></textarea>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button id="cancelEditBtn" class="btn btn-sm" type="button">取消</button>
+        <button id="applyEditBtn" class="btn btn-primary btn-sm" type="button">套用並重譯</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastStack" class="toast-stack"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEYS = {
+        apiKey: "lyricpulse_gemini_api_key",
+        accessPassword: "lyricpulse_access_password",
+        model: "lyricpulse_gemini_model",
+        customModel: "lyricpulse_gemini_custom_model",
+        proxyUrl: "lyricpulse_proxy_url",
+        targetLang: "lyricpulse_target_lang"
+      };
+
+      const LANG_LABELS = {
+        "th": { name: "泰文 (ภาษาไทย)", short: "泰文", google: "th", mymemory: "th" },
+        "zh-HK": { name: "廣東話 (繁體中文)", short: "廣東話", google: "zh-TW", mymemory: "zh-TW" },
+        "zh-TW": { name: "國語 / 繁體中文", short: "繁體中文", google: "zh-TW", mymemory: "zh-TW" },
+        "en": { name: "英文 (English)", short: "英文", google: "en", mymemory: "en" },
+        "ja": { name: "日文 (日本語)", short: "日文", google: "ja", mymemory: "ja" },
+        "ko": { name: "韓文 (한국어)", short: "韓文", google: "ko", mymemory: "ko" },
+        "vi": { name: "越南文 (Tiếng Việt)", short: "越南文", google: "vi", mymemory: "vi" },
+        "id": { name: "印尼文 (Bahasa Indonesia)", short: "印尼文", google: "id", mymemory: "id" },
+        "es": { name: "西班牙文 (Español)", short: "西班牙文", google: "es", mymemory: "es" },
+        "fr": { name: "法文 (Français)", short: "法文", google: "fr", mymemory: "fr" },
+        "auto": { name: "自動偵測", short: "自動", google: "auto", mymemory: "en" }
+      };
+
+      const STYLE_LABELS = {
+        natural: "Natural, emotional song lyrics that flow smoothly and preserve tone, imagery, and colloquial warmth (do not sound stiff or robotic).",
+        literal: "Faithful line-by-line literal translation that helps language learners understand every phrase accurately.",
+        poetic: "Poetic, expressive lyric adaptation with rich rhythm and natural elegance in the target language."
+      };
+
+      const state = {
+        viewMode: "stacked",
+        activeTab: "youtube",
+        videoId: null,
+        title: "",
+        artist: "",
+        lyricsSource: "",
+        translationEngine: "",
+        detectedLang: "",
+        lines: [], // { time: number|null, timeTag: string|null, original: string, translation: string, romanization: string, isBlank: boolean }
+        candidates: [],
+        selectedCandidateId: null,
+        hasSynced: false,
+        audioBlob: null,
+        audioMime: "",
+        audioName: "",
+        mediaRecorder: null,
+        recordChunks: [],
+        recordStream: null,
+        recordStartTs: 0,
+        recordTimerId: null,
+        audioCtx: null,
+        rafId: null,
+        isBusy: false,
+        backend: {
+          checked: false,
+          configured: false,
+          requiresPassword: false,
+          hasAudioExtractor: false,
+          activeModel: "",
+          configuredModel: null
+        }
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      // ---------- Settings Helpers ----------
+      const DEFAULT_PROXY_URL = "/.netlify/functions/gemini";
+
+      function getConfig() {
+        const apiKey = (localStorage.getItem(STORAGE_KEYS.apiKey) || "").trim();
+        const accessPassword = localStorage.getItem(STORAGE_KEYS.accessPassword) || "";
+        const modelSel = localStorage.getItem(STORAGE_KEYS.model) || "gemini-3.5-flash-lite";
+        const customModel = (localStorage.getItem(STORAGE_KEYS.customModel) || "").trim();
+        const proxyUrl = (localStorage.getItem(STORAGE_KEYS.proxyUrl) || "").trim();
+        const model = modelSel === "custom" ? (customModel || "gemini-3.5-flash-lite") : modelSel;
+        const effectiveProxyUrl = proxyUrl || (state.backend.configured ? DEFAULT_PROXY_URL : "");
+        const useProxy = Boolean(effectiveProxyUrl);
+        return {
+          apiKey,
+          accessPassword,
+          modelSel,
+          customModel,
+          model,
+          proxyUrl,
+          effectiveProxyUrl,
+          useProxy,
+          hasAI: Boolean(useProxy || apiKey)
+        };
+      }
+
+      async function checkBackendHealth() {
+        const customProxy = (localStorage.getItem(STORAGE_KEYS.proxyUrl) || "").trim();
+        const url = `${customProxy || DEFAULT_PROXY_URL}?action=health`;
+        try {
+          const res = await fetchWithTimeout(url, {}, 8000);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          state.backend = {
+            checked: true,
+            configured: Boolean(data.configured),
+            requiresPassword: Boolean(data.requiresPassword),
+            hasAudioExtractor: Boolean(data.hasAudioExtractor),
+            activeModel: data.activeModel || "",
+            configuredModel: data.configuredModel || null
+          };
+        } catch (_) {
+          state.backend = {
+            checked: true,
+            configured: false,
+            requiresPassword: false,
+            hasAudioExtractor: false,
+            activeModel: "",
+            configuredModel: null
+          };
+        }
+        updateEngineUI();
+      }
+
+      function updateEngineUI() {
+        const cfg = getConfig();
+        const pill = $("engineBtn");
+        const txt = $("engineStatusText");
+        const notice = $("aiKeyNotice");
+
+        if (state.backend.configured) {
+          pill.classList.add("ready");
+          const modelLabel = state.backend.activeModel || cfg.model;
+          txt.textContent = `免 VPN · 後端 AI 已連線 (${modelLabel})`;
+          notice.classList.add("hidden");
+        } else if (cfg.proxyUrl) {
+          pill.classList.add("ready");
+          txt.textContent = "自訂 AI 代理已設定";
+          notice.classList.add("hidden");
+        } else if (cfg.apiKey) {
+          pill.classList.add("ready");
+          txt.textContent = `本機直連 AI (${cfg.model})`;
+          notice.classList.add("hidden");
+        } else {
+          pill.classList.remove("ready");
+          txt.textContent = "免 Key 基本模式（AI 設定）";
+          notice.classList.remove("hidden");
+        }
+        updateTranscribeBtnState();
+      }
+
+      function renderAudioPlayer(audioUrl, label) {
+        const wrap = $("playerWrap");
+        if (!audioUrl || !/^https?:\/\//i.test(audioUrl)) {
+          renderYouTubeEmbed(null);
+          return;
+        }
+        wrap.innerHTML = "";
+        const box = document.createElement("div");
+        box.className = "player-placeholder";
+        box.style.gap = "12px";
+
+        const title = document.createElement("div");
+        title.style.color = "var(--text-primary)";
+        title.style.fontWeight = "600";
+        title.style.fontSize = "0.86rem";
+        title.textContent = label || "音訊預覽";
+
+        const audio = document.createElement("audio");
+        audio.controls = true;
+        audio.preload = "none";
+        audio.style.width = "100%";
+        audio.src = audioUrl;
+
+        box.appendChild(title);
+        box.appendChild(audio);
+        wrap.appendChild(box);
+      }
+
+      function applyAiLinesResult({ lines, detectedLanguage, title, artist, source, modelUsed, audioUrl, keepEmbed }) {
+        state.title = title || state.title || "AI 聽歌結果";
+        state.artist = artist || state.artist || "AI 聽歌辨識";
+        state.lyricsSource = source || "Gemini AI 聽歌轉錄";
+        state.translationEngine = `Gemini AI (${modelUsed || state.backend.activeModel || getConfig().model})`;
+        state.candidates = [];
+
+        const mapped = (lines || [])
+          .map((l) => {
+            const orig = String(l.original || "").trim();
+            const rawTime = String(l.time || "").trim();
+            let time = null;
+            let timeTag = null;
+            const m = rawTime.match(/^(\d{1,2}):(\d{2})/);
+            if (m) {
+              time = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+              timeTag = `[${String(m[1]).padStart(2, "0")}:${m[2]}]`;
+            }
+            return {
+              time,
+              timeTag,
+              original: orig,
+              translation: String(l.translation || "").trim(),
+              romanization: $("showRoman").checked ? String(l.romanization || "").trim() : "",
+              isBlank: !orig
+            };
+          })
+          .filter((l) => !l.isBlank);
+
+        if (!mapped.length) throw new Error("AI 喺段音訊入面辨識唔到清晰嘅人聲歌詞。");
+
+        state.lines = mapped;
+        state.hasSynced = mapped.some((l) => Boolean(l.timeTag));
+        state.detectedLang = detectedLanguage || detectLanguage(mapped.map((l) => l.original).join("\n")).label;
+
+        if (!keepEmbed && audioUrl) {
+          renderAudioPlayer(audioUrl, state.title);
+        }
+        renderAltResults();
+        updateMetaUI();
+        renderLyrics();
+      }
+
+      function updateTranscribeBtnState() {
+        $("transcribeBtn").disabled = !state.audioBlob || state.isBusy;
+      }
+
+      // ---------- Toast ----------
+      function showToast(msg, type = "info", duration = 4200) {
+        const stack = $("toastStack");
+        const el = document.createElement("div");
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        stack.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          el.style.transform = "translateY(8px)";
+          el.style.transition = "all 0.2s";
+          setTimeout(() => el.remove(), 220);
+        }, duration);
+      }
+
+      // ---------- Progress ----------
+      function setProgress(show, label = "", pct = 0) {
+        const box = $("progressBox");
+        if (!show) {
+          box.classList.add("hidden");
+          return;
+        }
+        box.classList.remove("hidden");
+        $("progressLabel").textContent = label;
+        $("progressPct").textContent = `${Math.round(pct)}%`;
+        $("progressFill").style.width = `${Math.max(0, Math.min(100, pct))}%`;
+      }
+
+      function setBanner(elId, show, type = "amber", title = "", desc = "", actions = []) {
+        const el = $(elId);
+        if (!show) {
+          el.classList.add("hidden");
+          return;
+        }
+        el.className = `banner banner-${type}`;
+        $(elId + "Title").textContent = title;
+        $(elId + "Desc").textContent = desc;
+        const actEl = $(elId + "Actions");
+        actEl.innerHTML = "";
+        actions.forEach((a) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = `btn btn-sm ${a.cls || ""}`;
+          b.textContent = a.label;
+          b.addEventListener("click", a.onClick);
+          actEl.appendChild(b);
+        });
+      }
+
+      // ---------- Tab Switching ----------
+      function switchTab(tab) {
+        state.activeTab = tab;
+        $("tabYoutube").className = "tab-btn" + (tab === "youtube" ? " active" : "");
+        $("tabAiAudio").className = "tab-btn" + (tab === "ai" ? " amber-active" : "");
+        $("tabManual").className = "tab-btn" + (tab === "manual" ? " active" : "");
+        $("panelYoutube").classList.toggle("hidden", tab !== "youtube");
+        $("panelAiAudio").classList.toggle("hidden", tab !== "ai");
+        $("panelManual").classList.toggle("hidden", tab !== "manual");
+      }
+
+      // ---------- YouTube Helpers ----------
+      function extractVideoId(input) {
+        const s = (input || "").trim();
+        if (!s) return null;
+        if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+        try {
+          const u = new URL(s.startsWith("http") ? s : "https://" + s);
+          const host = u.hostname.replace(/^www\./, "").replace(/^m\./, "");
+          if (host === "youtu.be") {
+            const id = u.pathname.split("/").filter(Boolean)[0];
+            return id && id.length >= 11 ? id.slice(0, 11) : null;
+          }
+          if (host.includes("youtube.com")) {
+            if (u.searchParams.get("v")) return u.searchParams.get("v").slice(0, 11);
+            const parts = u.pathname.split("/").filter(Boolean);
+            const markerIdx = parts.findIndex((p) => ["shorts", "embed", "live", "v"].includes(p));
+            if (markerIdx !== -1 && parts[markerIdx + 1]) return parts[markerIdx + 1].slice(0, 11);
+          }
+        } catch (_) {
+          // fallback regex
+        }
+        const m = s.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([a-zA-Z0-9_-]{11})/);
+        return m ? m[1] : null;
+      }
+
+      async function fetchYouTubeMeta(videoId) {
+        const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
+        const endpoints = [
+          `https://www.youtube.com/oembed?url=${encodeURIComponent(watchUrl)}&format=json`,
+          `https://noembed.com/embed?url=${encodeURIComponent(watchUrl)}`
+        ];
+        for (const ep of endpoints) {
+          try {
+            const res = await fetchWithTimeout(ep, {}, 9000);
+            if (!res.ok) continue;
+            const data = await res.json();
+            if (data && data.title) {
+              return { title: data.title, author: data.author_name || "" };
+            }
+          } catch (_) {}
+        }
+        return { title: "", author: "" };
+      }
+
+      function renderYouTubeEmbed(videoId) {
+        const wrap = $("playerWrap");
+        if (!videoId) {
+          wrap.innerHTML = `<div class="player-placeholder">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
+            <span>貼上 YouTube 連結後會喺度顯示播放器</span>
+          </div>`;
+          return;
+        }
+        wrap.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+      }
+
+      // ---------- Title Cleaning & Candidate Generation ----------
+      function cleanNoise(str) {
+        if (!str) return "";
+        return str
+          .replace(/\[[^\]]*(?:official|mv|m\/v|music\s*video|lyric|lyrics|audio|video|4k|hd|hq|live|ver|version|visualizer|eng\s*sub|cc|full|remaster|teaser|clip|cover|prod|feat|ft|中字|歌詞|動態歌詞|官方|完整版|高清)[^\]]*\]/gi, " ")
+          .replace(/\([^\)]*(?:official|mv|m\/v|music\s*video|lyric|lyrics|audio|video|4k|hd|hq|live|ver|version|visualizer|eng\s*sub|cc|full|remaster|teaser|clip|prod|feat|ft|中字|歌詞|動態歌詞|官方|完整版|高清)[^\)]*\)/gi, " ")
+          .replace(/【[^】]*(?:official|mv|m\/v|歌詞|官方|中字|動態|完整|高清|audio|video|live|4k|hd)[^】]*】/gi, " ")
+          .replace(/\b(?:official\s+music\s+video|official\s+video|official\s+audio|official\s+lyric\s+video|music\s+video|lyric\s+video|lyrics?\s+video|official|visualizer|remastered?|m\/v|mv|pv|4k|hd|hq)\b/gi, " ")
+          .replace(/\s+(?:feat\.?|ft\.?)\s+.*$/gi, " ")
+          .replace(/\|\s*.*$/, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function stripParens(str) {
+        return (str || "")
+          .replace(/\([^)]*\)/g, " ")
+          .replace(/\[[^\]]*\]/g, " ")
+          .replace(/（[^）]*）/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function splitBilingualArtist(artist) {
+        const clean = (artist || "")
+          .replace(/\s*-\s*Topic$/i, "")
+          .replace(/\b(?:Official|VEVO|Music|Channel|Records|Entertainment|Studio|Label)\b/gi, "")
+          .replace(/\s+/g, " ")
+          .trim();
+        const out = [];
+        if (clean) out.push(clean);
+        // Split CJK vs Latin chunks e.g. "陳奕迅 Eason Chan"
+        const cjk = clean.replace(/[A-Za-z0-9'&.,/\s-]+/g, " ").replace(/\s+/g, " ").trim();
+        const latin = clean.replace(/[\u3000-\u9FFF\uAC00-\uD7AF\u0E00-\u0E7F]+/g, " ").replace(/\s+/g, " ").trim();
+        if (latin && latin.length >= 2 && latin !== clean) out.push(latin);
+        if (cjk && cjk.length >= 2 && cjk !== clean) out.push(cjk);
+        return [...new Set(out)];
+      }
+
+      function buildSearchCandidates(rawTitle, rawAuthor) {
+        const cleaned = cleanNoise(rawTitle);
+        const authorVariants = splitBilingualArtist(rawAuthor);
+        const pairs = [];
+        const pushPair = (track, artist) => {
+          const t = (track || "").replace(/^["'「『《【]+|["'」』》】]+$/g, "").replace(/\s+/g, " ").trim();
+          const a = (artist || "").replace(/^["'「『《【]+|["'」』》】]+$/g, "").replace(/\s+/g, " ").trim();
+          if (!t || t.length < 1) return;
+          pairs.push({ track: t, artist: a });
+          const tp = stripParens(t);
+          if (tp && tp !== t) pairs.push({ track: tp, artist: a });
+        };
+
+        // 1. Angle/corner bracket song title: 《Song》Artist or Artist《Song》 or YOASOBI「夜に駆ける」
+        const brMatch = cleaned.match(/[《「『【]([^》」』】]{1,80})[》」』】]/);
+        if (brMatch) {
+          const songPart = brMatch[1].trim();
+          const rest = cleaned.replace(brMatch[0], " ").replace(/\s+/g, " ").trim();
+          const restArtists = splitBilingualArtist(rest);
+          restArtists.forEach((a) => pushPair(songPart, a));
+          authorVariants.forEach((a) => pushPair(songPart, a));
+          pushPair(songPart, "");
+          // Sometimes inside 【Song EnglishTitle】 e.g. 告白氣球 Love Confession
+          const cjkSong = songPart.replace(/[A-Za-z0-9'&.,/\s-]+/g, " ").trim();
+          if (cjkSong && cjkSong !== songPart && cjkSong.length >= 2) {
+            restArtists.forEach((a) => pushPair(cjkSong, a));
+            authorVariants.forEach((a) => pushPair(cjkSong, a));
+          }
+        }
+
+        // 2. Quoted title: Artist 'Hype Boy' / Artist "Title"
+        const qMatch = cleaned.match(/['"“”]([^'"“”]{2,60})['"“”]/);
+        if (qMatch) {
+          const songPart = qMatch[1].trim();
+          const rest = cleaned.replace(qMatch[0], " ").replace(/\s+/g, " ").trim();
+          splitBilingualArtist(rest).forEach((a) => pushPair(songPart, a));
+          authorVariants.forEach((a) => pushPair(songPart, a));
+          pushPair(songPart, "");
+        }
+
+        // 3. Dash separator: Artist - Song (or Song - Artist)
+        const dashParts = cleaned.split(/\s+[-–—]\s+/);
+        if (dashParts.length >= 2) {
+          const left = dashParts[0].trim();
+          const right = dashParts.slice(1).join(" - ").trim();
+          pushPair(right, left);
+          splitBilingualArtist(left).forEach((a) => pushPair(right, a));
+          authorVariants.forEach((a) => pushPair(right, a));
+          pushPair(left, right);
+        }
+
+        // 4. Whole cleaned title with author variants
+        authorVariants.forEach((a) => pushPair(cleaned, a));
+        pushPair(cleaned, "");
+
+        // Deduplicate preserving order
+        const seen = new Set();
+        const unique = [];
+        for (const p of pairs) {
+          const k = `${p.track.toLowerCase()}||${p.artist.toLowerCase()}`;
+          if (!seen.has(k)) {
+            seen.add(k);
+            unique.push(p);
+          }
+        }
+        return unique;
+      }
+
+      // ---------- Fetch Helper ----------
+      async function fetchWithTimeout(url, options = {}, timeoutMs = 12000) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          return await fetch(url, { ...options, signal: ctrl.signal });
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      function normText(s) {
+        return (s || "").toLowerCase().replace(/[\s\-_'"`.,!?()\[\]{}《》「」『』【】/]+/g, "");
+      }
+
+      function scoreCandidate(item, preferredTrack, preferredArtist, authorHints = []) {
+        let score = 0;
+        const t = normText(item.trackName || item.name || "");
+        const a = normText(item.artistName || "");
+        const pt = normText(preferredTrack);
+        const pa = normText(preferredArtist);
+        if (item.instrumental) score -= 50;
+        if (item.syncedLyrics) score += 12;
+        if (item.plainLyrics) score += 8;
+        if (pt && t === pt) score += 40;
+        else if (pt && (t.includes(pt) || pt.includes(t))) score += 22;
+        const artists = [pa, ...authorHints.map(normText)].filter(Boolean);
+        for (const ah of artists) {
+          if (a === ah) { score += 35; break; }
+          if (a.includes(ah) || ah.includes(a)) { score += 20; break; }
+        }
+        const lyricsLen = ((item.plainLyrics || "") + (item.syncedLyrics || "")).length;
+        if (lyricsLen > 120) score += 10;
+        if (lyricsLen < 40) score -= 30;
+        return score;
+      }
+
+      async function searchLyricsOnline(candidates, authorHints = []) {
+        const foundMap = new Map();
+        const addItems = (arr, sourceLabel) => {
+          (arr || []).forEach((item) => {
+            if (!item || item.instrumental) return;
+            const lyricsText = (item.plainLyrics || item.syncedLyrics || "").trim();
+            if (!lyricsText) return;
+            const key = item.id ? `lrclib_${item.id}` : `${sourceLabel}_${item.trackName}_${item.artistName}`;
+            if (!foundMap.has(key)) {
+              foundMap.set(key, {
+                id: key,
+                trackName: item.trackName || "",
+                artistName: item.artistName || "",
+                albumName: item.albumName || "",
+                plainLyrics: item.plainLyrics || "",
+                syncedLyrics: item.syncedLyrics || "",
+                source: sourceLabel
+              });
+            }
+          });
+        };
+
+        const primary = candidates[0] || { track: "", artist: "" };
+
+        // Step A: Try LRCLIB exact /get on top 3 pairs with artist
+        const exactPairs = candidates.filter((c) => c.track && c.artist).slice(0, 3);
+        for (const p of exactPairs) {
+          try {
+            const url = `https://lrclib.net/api/get?track_name=${encodeURIComponent(p.track)}&artist_name=${encodeURIComponent(p.artist)}`;
+            const res = await fetchWithTimeout(url, {}, 8000);
+            if (res.ok) {
+              const data = await res.json();
+              addItems([data], "網上歌詞庫 LRCLIB");
+              if (foundMap.size > 0) break;
+            }
+          } catch (_) {}
+        }
+
+        // Step B: Try LRCLIB /search with structured params & combined q
+        const queries = [];
+        candidates.slice(0, 5).forEach((c) => {
+          if (c.artist) {
+            queries.push(`https://lrclib.net/api/search?track_name=${encodeURIComponent(c.track)}&artist_name=${encodeURIComponent(c.artist)}`);
+            queries.push(`https://lrclib.net/api/search?q=${encodeURIComponent(c.track + " " + c.artist)}`);
+          } else {
+            queries.push(`https://lrclib.net/api/search?q=${encodeURIComponent(c.track)}`);
+          }
+        });
+        const uniqueQueries = [...new Set(queries)].slice(0, 7);
+
+        for (const url of uniqueQueries) {
+          try {
+            const res = await fetchWithTimeout(url, {}, 9000);
+            if (!res.ok) continue;
+            const list = await res.json();
+            if (Array.isArray(list)) addItems(list, "網上歌詞庫 LRCLIB");
+          } catch (_) {}
+          // Stop early if we already have a very confident match
+          const currentBest = [...foundMap.values()]
+            .map((it) => ({ it, s: scoreCandidate(it, primary.track, primary.artist, authorHints) }))
+            .sort((a, b) => b.s - a.s)[0];
+          if (currentBest && currentBest.s >= 65) break;
+        }
+
+        // Step C: Fallback to Lyrics.ovh if LRCLIB returned nothing
+        if (foundMap.size === 0) {
+          const ovhPairs = candidates.filter((c) => c.track && c.artist).slice(0, 4);
+          for (const p of ovhPairs) {
+            try {
+              const url = `https://api.lyrics.ovh/v1/${encodeURIComponent(p.artist)}/${encodeURIComponent(p.track)}`;
+              const res = await fetchWithTimeout(url, {}, 8000);
+              if (res.ok) {
+                const data = await res.json();
+                if (data && data.lyrics && data.lyrics.trim().length > 20) {
+                  addItems([{
+                    id: `ovh_${p.artist}_${p.track}`,
+                    trackName: p.track,
+                    artistName: p.artist,
+                    plainLyrics: data.lyrics.trim(),
+                    syncedLyrics: ""
+                  }], "網上歌詞庫 Lyrics.ovh");
+                  break;
+                }
+              }
+            } catch (_) {}
+          }
+        }
+
+        const results = [...foundMap.values()]
+          .map((it) => ({ ...it, _score: scoreCandidate(it, primary.track, primary.artist, authorHints) }))
+          .sort((a, b) => b._score - a._score)
+          .slice(0, 8);
+
+        return results;
+      }
+
+      // ---------- LRC Parsing ----------
+      function parseLyricsToLines(rawText, preferSynced = true) {
+        const lines = [];
+        const rawLines = (rawText || "").replace(/\r\n/g, "\n").split("\n");
+        let hasTs = false;
+        const tsRegex = /^\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]\s*/;
+
+        for (const r of rawLines) {
+          const m = r.match(tsRegex);
+          if (m) {
+            hasTs = true;
+            const mins = parseInt(m[1], 10);
+            const secs = parseInt(m[2], 10);
+            const ms = m[3] ? parseInt(m[3].padEnd(3, "0"), 10) : 0;
+            const text = r.replace(tsRegex, "").trim();
+            if (!text) continue;
+            const tag = `[${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}]`;
+            lines.push({
+              time: mins * 60 + secs + ms / 1000,
+              timeTag: tag,
+              original: text,
+              translation: "",
+              romanization: "",
+              isBlank: false
+            });
+          } else {
+            const text = r.trim();
+            if (!text) {
+              if (lines.length && !lines[lines.length - 1].isBlank) {
+                lines.push({ time: null, timeTag: null, original: "", translation: "", romanization: "", isBlank: true });
+              }
+            } else {
+              lines.push({ time: null, timeTag: null, original: text, translation: "", romanization: "", isBlank: false });
+            }
+          }
+        }
+        // Trim trailing blanks
+        while (lines.length && lines[lines.length - 1].isBlank) lines.pop();
+        return { lines, hasTs: preferSynced && hasTs };
+      }
+
+      // ---------- Language Detection ----------
+      function detectLanguage(text) {
+        const s = (text || "").slice(0, 1200);
+        const thai = (s.match(/[\u0E00-\u0E7F]/g) || []).length;
+        const kana = (s.match(/[\u3040-\u30FF]/g) || []).length;
+        const hangul = (s.match(/[\uAC00-\uD7AF\u1100-\u11FF]/g) || []).length;
+        const han = (s.match(/[\u4E00-\u9FFF]/g) || []).length;
+        const latin = (s.match(/[A-Za-z]/g) || []).length;
+        const cyr = (s.match(/[\u0400-\u04FF]/g) || []).length;
+        const viet = (s.match(/[ăâđêôơưĂÂĐÊÔƠƯ]/g) || []).length;
+
+        if (thai >= 8) return { code: "th", label: "泰文 (Thai)" };
+        if (hangul >= 8) return { code: "ko", label: "韓文 (Korean)" };
+        if (kana >= 6) return { code: "ja", label: "日文 (Japanese)" };
+        if (han >= 8) {
+          const cantoHints = (s.match(/[嘅喺咗唔啲冇係咁睇諗佢搵畀點咩呀啦嘛喎]/g) || []).length;
+          return { code: "zh-TW", label: cantoHints >= 2 ? "廣東話 / 繁體中文" : "中文 (Chinese)" };
+        }
+        if (cyr >= 10) return { code: "ru", label: "俄文 (Russian)" };
+        if (viet >= 4) return { code: "vi", label: "越南文 (Vietnamese)" };
+        if (latin >= 10) return { code: "en", label: "英文 / 拉丁語系" };
+        return { code: "en", label: "未確定（預設英文）" };
+      }
+
+      // ---------- Gemini API Caller ----------
+      function extractJsonFromText(text) {
+        const cleaned = (text || "").trim()
+          .replace(/^```(?:json)?\s*/i, "")
+          .replace(/\s*```$/i, "")
+          .trim();
+        try {
+          return JSON.parse(cleaned);
+        } catch (_) {
+          const s = cleaned.indexOf("{");
+          const e = cleaned.lastIndexOf("}");
+          if (s !== -1 && e !== -1 && e > s) {
+            return JSON.parse(cleaned.slice(s, e + 1));
+          }
+          const as = cleaned.indexOf("[");
+          const ae = cleaned.lastIndexOf("]");
+          if (as !== -1 && ae !== -1 && ae > as) {
+            return JSON.parse(cleaned.slice(as, ae + 1));
+          }
+          throw new Error("AI 回傳格式無法解析");
+        }
+      }
+
+      async function callGemini({ parts, systemText = "", jsonMode = true, temperature = 0.25 }) {
+        const cfg = getConfig();
+        if (!cfg.hasAI) throw new Error("NO_API_KEY");
+
+        const body = {
+          contents: [{ role: "user", parts }],
+          generationConfig: {
+            temperature,
+            ...(jsonMode ? { responseMimeType: "application/json" } : {})
+          }
+        };
+        if (systemText) {
+          body.systemInstruction = { parts: [{ text: systemText }] };
+        }
+
+        let res;
+        if (cfg.useProxy) {
+          const headers = { "Content-Type": "application/json" };
+          if (cfg.accessPassword) headers["X-Access-Password"] = cfg.accessPassword;
+          res = await fetchWithTimeout(cfg.effectiveProxyUrl, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ model: cfg.model, payload: body })
+          }, 90000);
+        } else {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+          res = await fetchWithTimeout(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+          }, 90000);
+        }
+
+        const rawText = await res.text();
+        let data;
+        try { data = JSON.parse(rawText); } catch (_) { data = null; }
+
+        if (!res.ok) {
+          const msg = data?.error?.message || data?.error || rawText.slice(0, 200) || `HTTP ${res.status}`;
+          const err = new Error(`Gemini API 錯誤 (${res.status}): ${msg}`);
+          err.status = res.status;
+          err.code = data?.code || "";
+          if (res.status === 401 && data?.code === "UNAUTHORIZED") {
+            openSettingsModal({ focusPassword: true, message: "網站已啟用存取密碼，請輸入正確密碼。" });
+          }
+          throw err;
+        }
+
+        if (data?._modelUsed) {
+          state.backend.activeModel = data._modelUsed;
+        }
+
+        const outText = data?.candidates?.[0]?.content?.parts
+          ?.map((p) => p.text || "")
+          .join("") || "";
+
+        if (!outText) {
+          const reason = data?.candidates?.[0]?.finishReason || "EMPTY";
+          throw new Error(`Gemini 沒有回傳內容（${reason}）`);
+        }
+        return outText;
+      }
+
+      // ---------- Translation: Gemini AI ----------
+      async function translateLinesWithGemini(sourceCode, targetCode, styleKey, wantRoman) {
+        const activeIndices = [];
+        state.lines.forEach((l, i) => {
+          if (!l.isBlank && l.original.trim()) activeIndices.push(i);
+        });
+        if (!activeIndices.length) return;
+
+        const targetName = LANG_LABELS[targetCode]?.name || targetCode;
+        const styleDesc = STYLE_LABELS[styleKey] || STYLE_LABELS.natural;
+        const chunkSize = 40;
+        let detected = "";
+
+        for (let start = 0; start < activeIndices.length; start += chunkSize) {
+          const batchIdx = activeIndices.slice(start, start + chunkSize);
+          const payload = batchIdx.map((idx) => ({ id: idx, text: state.lines[idx].original }));
+
+          const prompt = `Translate these song lyric lines into ${targetName}.
+Style requirement: ${styleDesc}
+${wantRoman ? "Provide helpful phonetic romanization for the TRANSLATED text when the target language uses non-Latin script (for Thai use clear RTGS/readable Thai pronunciation; for Japanese use Romaji; for Korean use Revised Romanization; for Chinese use Jyutping for Cantonese or Pinyin for Mandarin). If target is English/Latin script, provide romanization of the original line if original is non-Latin, otherwise empty string." : "Set romanization to an empty string."}
+Preserve exact line IDs (return one entry per input item, never merge or skip lines).
+Detect the source language cleanly (in Traditional Chinese, e.g. 英文, 廣東話, 日文).
+
+Return strict JSON matching this schema:
+{
+  "detectedLanguage": "string",
+  "items": [
+    { "id": 0, "translation": "string", "romanization": "string" }
+  ]
+}
+
+Input lines:
+${JSON.stringify(payload, null, 0)}`;
+
+          setProgress(true, `Gemini AI 翻譯中（${start + 1}–${Math.min(start + chunkSize, activeIndices.length)} / ${activeIndices.length} 句）...`, (start / activeIndices.length) * 90 + 5);
+
+          const rawOut = await callGemini({
+            parts: [{ text: prompt }],
+            systemText: "You are an expert multilingual lyricist and translator specializing in Thai, Cantonese, Mandarin, Japanese, Korean, and English song translations.",
+            jsonMode: true,
+            temperature: 0.3
+          });
+
+          const parsed = extractJsonFromText(rawOut);
+          if (parsed.detectedLanguage && !detected) detected = parsed.detectedLanguage;
+          const items = Array.isArray(parsed.items) ? parsed.items : [];
+          const byId = new Map();
+          items.forEach((it) => { if (typeof it.id === "number") byId.set(it.id, it); });
+
+          batchIdx.forEach((origIdx, pos) => {
+            const match = byId.get(origIdx) || items[pos];
+            if (match) {
+              state.lines[origIdx].translation = (match.translation || "").trim();
+              state.lines[origIdx].romanization = wantRoman ? (match.romanization || "").trim() : "";
+            }
+          });
+          renderLyrics();
+        }
+
+        if (detected) state.detectedLang = detected;
+        state.translationEngine = `Gemini AI (${state.backend.activeModel || getConfig().model})`;
+        setProgress(true, "翻譯完成！", 100);
+        setTimeout(() => setProgress(false), 600);
+      }
+
+      // ---------- Translation: Free Fallback (MyMemory) ----------
+      async function translateLinesFreeMyMemory(sourceCode, targetCode) {
+        const activeIndices = [];
+        state.lines.forEach((l, i) => {
+          if (!l.isBlank && l.original.trim()) activeIndices.push(i);
+        });
+        if (!activeIndices.length) return;
+
+        const mmTarget = LANG_LABELS[targetCode]?.mymemory || "th";
+        let mmSource = sourceCode === "auto" ? detectLanguage(state.lines.map((l) => l.original).join("\n")).code : sourceCode;
+        if (mmSource === "zh-HK") mmSource = "zh-TW";
+        if (mmSource === mmTarget) {
+          activeIndices.forEach((idx) => {
+            state.lines[idx].translation = state.lines[idx].original;
+            state.lines[idx].romanization = "";
+          });
+          state.translationEngine = "同語言無需翻譯";
+          return;
+        }
+
+        // Group lines into small batches (< 380 chars) so we stay well inside MyMemory 500-byte limit
+        const batches = [];
+        let cur = [];
+        let curLen = 0;
+        for (const idx of activeIndices) {
+          const line = state.lines[idx].original;
+          const addLen = encodeURIComponent(line).length + 6;
+          if (cur.length > 0 && (curLen + addLen > 390 || cur.length >= 6)) {
+            batches.push(cur);
+            cur = [];
+            curLen = 0;
+          }
+          cur.push(idx);
+          curLen += addLen;
+        }
+        if (cur.length) batches.push(cur);
+
+        let successCount = 0;
+        let warningHit = false;
+        const SEP = " ||| ";
+
+        for (let b = 0; b < batches.length; b++) {
+          const idxs = batches[b];
+          const joined = idxs.map((i) => state.lines[i].original).join(SEP);
+          setProgress(
+            true,
+            `免費基礎翻譯中（第 ${b + 1} / ${batches.length} 組）...`,
+            (b / batches.length) * 92 + 5
+          );
+          try {
+            const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(joined)}&langpair=${encodeURIComponent(mmSource + "|" + mmTarget)}`;
+            const res = await fetchWithTimeout(url, {}, 12000);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            const translated = (data?.responseData?.translatedText || "").trim();
+            if (/MYMEMORY WARNING|QUOTA EXCEEDED|PLEASE SELECT TWO DISTINCT/i.test(translated)) {
+              warningHit = true;
+              break;
+            }
+            const parts = translated.split(/\s*\|\|\|\s*/);
+            if (parts.length === idxs.length) {
+              idxs.forEach((lineIdx, p) => {
+                state.lines[lineIdx].translation = (parts[p] || "").trim();
+                state.lines[lineIdx].romanization = "";
+                successCount++;
+              });
+            } else {
+              // Fallback: translate lines one by one in this batch
+              for (const lineIdx of idxs) {
+                try {
+                  const u2 = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(state.lines[lineIdx].original)}&langpair=${encodeURIComponent(mmSource + "|" + mmTarget)}`;
+                  const r2 = await fetchWithTimeout(u2, {}, 9000);
+                  const d2 = await r2.json();
+                  const t2 = (d2?.responseData?.translatedText || "").trim();
+                  if (!/MYMEMORY WARNING|QUOTA EXCEEDED/i.test(t2)) {
+                    state.lines[lineIdx].translation = t2;
+                    state.lines[lineIdx].romanization = "";
+                    successCount++;
+                  } else {
+                    warningHit = true;
+                    break;
+                  }
+                } catch (_) {}
+              }
+            }
+          } catch (_) {
+            // Leave line blank if network error, don't crash!
+          }
+          renderLyrics();
+          if (warningHit) break;
+          if (b < batches.length - 1) await new Promise((r) => setTimeout(r, 180));
+        }
+
+        state.translationEngine = successCount > 0 ? "免費基礎翻譯 (MyMemory)" : "只顯示原文（翻譯暫不可用）";
+        setProgress(false);
+
+        if (warningHit || successCount === 0) {
+          setBanner(
+            "transBanner",
+            true,
+            "amber",
+            "免費基礎翻譯已達今日上限或暫時連唔到",
+            "原文歌詞已經完整保留喺下面！你可以撳「用 Google 翻譯打開全文」，或者設定你嘅 Gemini API Key 享有無限制嘅自然歌詞翻譯同泰文拼音。",
+            [
+              { label: "打開 AI 設定", cls: "btn-primary", onClick: openSettingsModal },
+              { label: "用 Google 翻譯開", onClick: openGoogleTranslate }
+            ]
+          );
+        } else {
+          setBanner(
+            "transBanner",
+            true,
+            "sky",
+            "目前使用「免費基礎翻譯」模式",
+            "已經幫你免費譯好歌詞！如果想獲得更有情感嘅歌詞譯法、泰文羅馬拼音輔助同「AI 聽歌辨識」，隨時可以撳右邊接上你嘅 Gemini API Key。",
+            [{ label: "升級 Gemini AI", cls: "btn-primary", onClick: openSettingsModal }]
+          );
+        }
+      }
+
+      async function runTranslation() {
+        if (!state.lines.length) return;
+        const targetCode = $("targetLang").value;
+        const sourceSel = $("sourceLang").value;
+        const styleKey = $("transStyle").value;
+        const wantRoman = $("showRoman").checked;
+        const cfg = getConfig();
+
+        const fullOrig = state.lines.filter((l) => !l.isBlank).map((l) => l.original).join("\n");
+        const detected = detectLanguage(fullOrig);
+        state.detectedLang = sourceSel === "auto" ? detected.label : (LANG_LABELS[sourceSel]?.name || sourceSel);
+        setBanner("transBanner", false);
+
+        state.isBusy = true;
+        updateMetaUI();
+        renderLyrics();
+
+        try {
+          if (cfg.hasAI) {
+            await translateLinesWithGemini(sourceSel, targetCode, styleKey, wantRoman);
+            showToast(`已完成 Gemini AI ${LANG_LABELS[targetCode]?.short || targetCode}翻譯！`, "success");
+          } else {
+            await translateLinesFreeMyMemory(sourceSel, targetCode);
+          }
+        } catch (err) {
+          console.error(err);
+          setProgress(false);
+          // ALWAYS keep original lyrics visible!
+          setBanner(
+            "transBanner",
+            true,
+            "rose",
+            "AI 翻譯失敗，但已保留原文歌詞",
+            `${err.message} — 你可以檢查 API Key／模型，或者直接先用免費基礎翻譯頂住。`,
+            [
+              { label: "改用免費基礎翻譯", cls: "btn-amber", onClick: async () => {
+                  setBanner("transBanner", false);
+                  await translateLinesFreeMyMemory(sourceSel, targetCode);
+                  updateMetaUI();
+                  renderLyrics();
+                }
+              },
+              { label: "打開 AI 設定", onClick: openSettingsModal }
+            ]
+          );
+          showToast(err.message, "error", 6500);
+        } finally {
+          state.isBusy = false;
+          updateMetaUI();
+          updateTranscribeBtnState();
+          renderLyrics();
+        }
+      }
+
+      // ---------- UI Rendering ----------
+      function updateMetaUI() {
+        $("displayTitle").textContent = state.title || "尚未載入歌曲";
+        $("displayArtist").textContent = state.artist || "貼上連結或揀一首熱門歌開始測試";
+        $("metaSource").textContent = state.lyricsSource || "—";
+        $("metaEngine").textContent = state.translationEngine || "—";
+        $("metaLang").textContent = state.detectedLang || "—";
+
+        const hasLines = state.lines.some((l) => !l.isBlank);
+        $("retranslateBtn").disabled = !hasLines || state.isBusy;
+        $("editLyricsBtn").disabled = !hasLines || state.isBusy;
+        $("copyBothBtn").disabled = !hasLines;
+        $("copyTransBtn").disabled = !hasLines;
+        $("copyOrigBtn").disabled = !hasLines;
+        $("downloadTxtBtn").disabled = !hasLines;
+        $("openGoogleTransBtn").classList.toggle("hidden", !hasLines);
+        $("downloadLrcBtn").classList.toggle("hidden", !state.hasSynced);
+        $("tsToggleWrap").classList.toggle("hidden", !state.hasSynced);
+
+        // Update Google Translate button href dynamically
+        const targetG = LANG_LABELS[$("targetLang").value]?.google || "th";
+        const origText = state.lines.map((l) => l.original).join("\n");
+        if (hasLines) {
+          const shortText = origText.length > 1500 ? origText.slice(0, 1500) : origText;
+          $("openGoogleTransBtn").href = `https://translate.google.com/?sl=auto&tl=${encodeURIComponent(targetG)}&text=${encodeURIComponent(shortText)}`;
+        }
+      }
+
+      function renderAltResults() {
+        const box = $("altResultsBox");
+        const list = $("altList");
+        if (!state.candidates || state.candidates.length <= 1) {
+          box.classList.add("hidden");
+          return;
+        }
+        box.classList.remove("hidden");
+        list.innerHTML = "";
+        state.candidates.forEach((c) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "alt-item" + (c.id === state.selectedCandidateId ? " selected" : "");
+          const strong = document.createElement("strong");
+          strong.textContent = `${c.trackName || "(無歌名)"}${c.syncedLyrics ? " · 含時間軸" : ""}`;
+          const span = document.createElement("span");
+          span.textContent = `${c.artistName || "未知歌手"}${c.albumName ? " — " + c.albumName : ""}`;
+          btn.appendChild(strong);
+          btn.appendChild(span);
+          btn.addEventListener("click", async () => {
+            if (c.id === state.selectedCandidateId || state.isBusy) return;
+            state.selectedCandidateId = c.id;
+            loadCandidateLyrics(c);
+            renderAltResults();
+            await runTranslation();
+          });
+          list.appendChild(btn);
+        });
+      }
+
+      function loadCandidateLyrics(c) {
+        const useSynced = Boolean(c.syncedLyrics);
+        const parsed = parseLyricsToLines(useSynced ? c.syncedLyrics : c.plainLyrics, useSynced);
+        state.lines = parsed.lines;
+        state.hasSynced = parsed.hasTs;
+        state.lyricsSource = c.source || "網上歌詞庫 LRCLIB";
+        if (c.trackName) state.title = state.title || c.trackName;
+        if (c.artistName && !state.artist) state.artist = c.artistName;
+      }
+
+      function renderLyrics() {
+        const empty = $("lyricsEmpty");
+        const out = $("lyricsOutput");
+        if (!state.lines.length) {
+          empty.classList.remove("hidden");
+          out.classList.add("hidden");
+          return;
+        }
+        empty.classList.add("hidden");
+        out.classList.remove("hidden");
+        const showTs = $("showTs").checked && state.hasSynced;
+        const showRoman = $("showRoman").checked;
+        const targetLabel = LANG_LABELS[$("targetLang").value]?.short || "譯文";
+
+        out.innerHTML = "";
+        if (state.viewMode === "side") {
+          const hdr = document.createElement("div");
+          hdr.className = "side-header";
+          hdr.innerHTML = `<div>原文歌詞</div><div>${targetLabel}翻譯</div>`;
+          out.appendChild(hdr);
+        }
+
+        const frag = document.createDocumentFragment();
+        state.lines.forEach((l) => {
+          const row = document.createElement("div");
+          if (l.isBlank) {
+            row.className = "lyric-line spacer";
+            frag.appendChild(row);
+            return;
+          }
+          row.className = "lyric-line";
+
+          if (state.viewMode === "side") {
+            const grid = document.createElement("div");
+            grid.className = "side-grid";
+
+            const left = document.createElement("div");
+            left.className = "lyric-orig";
+            if (showTs && l.timeTag) {
+              const ts = document.createElement("span");
+              ts.className = "lyric-ts";
+              ts.textContent = l.timeTag;
+              left.appendChild(ts);
+            }
+            left.appendChild(document.createTextNode(l.original));
+
+            const right = document.createElement("div");
+            if (l.translation) {
+              const t = document.createElement("div");
+              t.className = "lyric-trans";
+              t.style.marginTop = "0";
+              t.textContent = l.translation;
+              right.appendChild(t);
+              if (showRoman && l.romanization) {
+                const r = document.createElement("div");
+                r.className = "lyric-roman";
+                r.textContent = l.romanization;
+                right.appendChild(r);
+              }
+            } else if (state.isBusy) {
+              const p = document.createElement("div");
+              p.className = "lyric-pending";
+              p.textContent = "翻譯中…";
+              right.appendChild(p);
+            } else {
+              const p = document.createElement("div");
+              p.className = "lyric-pending";
+              p.textContent = "—";
+              right.appendChild(p);
+            }
+
+            grid.appendChild(left);
+            grid.appendChild(right);
+            row.appendChild(grid);
+          } else {
+            const orig = document.createElement("div");
+            orig.className = "lyric-orig";
+            if (showTs && l.timeTag) {
+              const ts = document.createElement("span");
+              ts.className = "lyric-ts";
+              ts.textContent = l.timeTag;
+              orig.appendChild(ts);
+            }
+            orig.appendChild(document.createTextNode(l.original));
+            row.appendChild(orig);
+
+            if (l.translation) {
+              const t = document.createElement("div");
+              t.className = "lyric-trans";
+              t.textContent = l.translation;
+              row.appendChild(t);
+              if (showRoman && l.romanization) {
+                const r = document.createElement("div");
+                r.className = "lyric-roman";
+                r.textContent = l.romanization;
+                row.appendChild(r);
+              }
+            } else if (state.isBusy) {
+              const p = document.createElement("div");
+              p.className = "lyric-pending";
+              p.textContent = "翻譯中…";
+              row.appendChild(p);
+            }
+          }
+          frag.appendChild(row);
+        });
+        out.appendChild(frag);
+      }
+
+      // ---------- Actions: Copy / Download ----------
+      function buildExportText(mode) {
+        const showRoman = $("showRoman").checked;
+        return state.lines.map((l) => {
+          if (l.isBlank) return "";
+          if (mode === "orig") return l.original;
+          if (mode === "trans") return l.translation || "";
+          const parts = [l.original];
+          if (l.translation) parts.push(l.translation);
+          if (showRoman && l.romanization) parts.push(`(${l.romanization})`);
+          return parts.join("\n");
+        }).join(mode === "both" ? "\n\n" : "\n");
+      }
+
+      async function copyText(text, label) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(`已複製${label}！`, "success");
+        } catch (_) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          showToast(`已複製${label}！`, "success");
+        }
+      }
+
+      function downloadFile(content, filename) {
+        const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function openGoogleTranslate() {
+        const targetG = LANG_LABELS[$("targetLang").value]?.google || "th";
+        const origText = state.lines.map((l) => l.original).join("\n");
+        const url = `https://translate.google.com/?sl=auto&tl=${encodeURIComponent(targetG)}&text=${encodeURIComponent(origText.slice(0, 1600))}`;
+        if (origText.length > 1600) {
+          copyText(origText, "完整原文（請貼到 Google 翻譯）");
+        }
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+
+      // ---------- Main Auto Link & YouTube Flow ----------
+      async function autoTranscribeFromUrl(targetUrl, opts = {}) {
+        const cfg = getConfig();
+        if (!cfg.useProxy) {
+          setProgress(false);
+          setBanner(
+            "searchAlert",
+            true,
+            "amber",
+            "尚未接通 Netlify 後端代理",
+            "純瀏覽器無法直接抓取歌曲連結嘅音訊。請先設定 Netlify 環境變數 GEMINI_API_KEY 部署後端，或暫時改用「上傳音檔／手動貼上歌詞」。",
+            [
+              { label: "打開 AI 設定", cls: "btn-primary", onClick: () => openSettingsModal() },
+              { label: "上傳音檔／錄音", cls: "btn-amber", onClick: () => switchTab("ai") },
+              { label: "手動貼上歌詞", onClick: () => switchTab("manual") }
+            ]
+          );
+          return false;
+        }
+
+        const targetCode = $("targetLang").value;
+        const targetLangName = LANG_LABELS[targetCode]?.name || targetCode;
+        const styleDesc = STYLE_LABELS[$("transStyle").value] || STYLE_LABELS.natural;
+        const wantRoman = $("showRoman").checked;
+
+        setProgress(true, opts.progressLabel || "正在讀取歌曲連結、抓取音訊並交畀 AI 聽寫翻譯（約 15–45 秒）...", 55);
+
+        const headers = { "Content-Type": "application/json" };
+        if (cfg.accessPassword) headers["X-Access-Password"] = cfg.accessPassword;
+
+        const res = await fetchWithTimeout(cfg.effectiveProxyUrl, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            action: "transcribe_url",
+            url: targetUrl,
+            targetLangName,
+            styleDesc,
+            wantRoman,
+            model: cfg.model
+          })
+        }, 90000);
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          setProgress(false);
+          if (res.status === 401 && data.code === "UNAUTHORIZED") {
+            openSettingsModal({ focusPassword: true, message: data.error || "請輸入網站存取密碼。" });
+            return false;
+          }
+          setBanner(
+            "searchAlert",
+            true,
+            "rose",
+            "無法自動從呢條連結聽歌",
+            data.error || `HTTP ${res.status}，請改用後備方案。`,
+            [
+              { label: "上傳音檔／即時錄音", cls: "btn-amber", onClick: () => switchTab("ai") },
+              { label: "手動貼上歌詞", onClick: () => switchTab("manual") }
+            ]
+          );
+          return false;
+        }
+
+        if (data.model) state.backend.activeModel = data.model;
+        applyAiLinesResult({
+          lines: data.lines,
+          detectedLanguage: data.detectedLanguage,
+          title: opts.title || data.pageTitle || "連結歌曲",
+          artist: opts.artist || (data.method === "youtube_file_uri" ? "YouTube（AI 聽歌）" : "AI 自動聽歌"),
+          source: data.method === "page_audio" || data.method === "direct_audio"
+            ? "連結音訊 → Gemini AI 聽歌"
+            : "YouTube → Gemini AI 聽歌",
+          modelUsed: data.model,
+          audioUrl: data.audioUrl,
+          keepEmbed: Boolean(opts.keepEmbed)
+        });
+
+        setProgress(true, "AI 聽歌與翻譯完成！", 100);
+        setTimeout(() => setProgress(false), 600);
+        showToast(`自動聽出 ${state.lines.length} 句歌詞並完成翻譯！`, "success");
+        return true;
+      }
+
+      async function handleYouTubeSearch(customOverride = null) {
+        if (state.isBusy) return;
+        setBanner("searchAlert", false);
+        setBanner("transBanner", false);
+
+        const rawInput = $("youtubeInput").value.trim();
+        const isUrl = /^https?:\/\//i.test(rawInput);
+        const videoId = extractVideoId(rawInput);
+        const forceAi = $("forceAiListen")?.checked;
+
+        if (!customOverride && !rawInput) {
+          setBanner("searchAlert", true, "rose", "請輸入歌曲連結或歌名", "支援 YouTube、Suno、Udio、直連音檔 (.mp3/.m4a/.wav) 或直接輸入歌名搜尋。");
+          return;
+        }
+
+        if (!customOverride && isUrl && /(?:open\.)?spotify\.com|music\.apple\.com/i.test(rawInput)) {
+          setBanner(
+            "searchAlert",
+            true,
+            "amber",
+            "呢條係受版權加密（DRM）嘅音樂平台連結",
+            "Spotify／Apple Music 唔容許伺服器直接抽取整首音訊。請改貼 YouTube、Suno／Udio 公開頁、直連音檔，或直接上傳音檔／手動貼上歌詞。",
+            [
+              { label: "上傳音檔／錄音", cls: "btn-amber", onClick: () => switchTab("ai") },
+              { label: "手動貼上歌詞", onClick: () => switchTab("manual") }
+            ]
+          );
+          return;
+        }
+
+        state.isBusy = true;
+        $("searchBtn").disabled = true;
+        $("retrySearchBtn").disabled = true;
+
+        try {
+          // 1. 非 YouTube 嘅 http(s) 連結（Suno / Udio / .mp3 / 公開音訊頁）→ 直入自動聽歌
+          if (!customOverride && isUrl && !videoId) {
+            state.videoId = null;
+            state.title = "讀取連結中...";
+            state.artist = "";
+            state.lines = [];
+            renderYouTubeEmbed(null);
+            updateMetaUI();
+            $("refineSearchBox").classList.add("hidden");
+            await autoTranscribeFromUrl(rawInput, {
+              keepEmbed: false,
+              progressLabel: "偵測到歌曲連結，後端正抓取音訊並交畀 AI 聽寫翻譯..."
+            });
+            return;
+          }
+
+          let candidates = [];
+          let authorHints = [];
+          let ytMeta = { title: "", author: "" };
+
+          if (customOverride) {
+            candidates = [{ track: customOverride.track, artist: customOverride.artist }];
+            const tp = stripParens(customOverride.track);
+            if (tp && tp !== customOverride.track) candidates.push({ track: tp, artist: customOverride.artist });
+            if (customOverride.artist) candidates.push({ track: customOverride.track, artist: "" });
+            authorHints = splitBilingualArtist(customOverride.artist);
+            setProgress(true, `以「${customOverride.track}${customOverride.artist ? " - " + customOverride.artist : ""}」重新搜尋歌詞...`, 35);
+          } else if (videoId) {
+            state.videoId = videoId;
+            renderYouTubeEmbed(videoId);
+            setProgress(true, "讀取 YouTube 影片資訊中...", 20);
+            ytMeta = await fetchYouTubeMeta(videoId);
+            state.title = ytMeta.title || "YouTube 影片";
+            state.artist = ytMeta.author || "";
+            updateMetaUI();
+
+            if (forceAi) {
+              await autoTranscribeFromUrl(`https://www.youtube.com/watch?v=${videoId}`, {
+                title: ytMeta.title,
+                artist: ytMeta.author,
+                keepEmbed: true,
+                progressLabel: "已跳過歌詞庫，直接交畀 Gemini AI 聽歌翻譯..."
+              });
+              return;
+            }
+
+            candidates = buildSearchCandidates(ytMeta.title, ytMeta.author);
+            authorHints = splitBilingualArtist(ytMeta.author);
+            const best = candidates[0] || { track: cleanNoise(ytMeta.title), artist: ytMeta.author };
+            $("customTrackInput").value = best.track || "";
+            $("customArtistInput").value = best.artist || "";
+            $("refineSearchBox").classList.remove("hidden");
+            setProgress(true, "先查詢現成歌詞庫，搵唔到會自動轉入 AI 聽歌...", 40);
+          } else {
+            candidates = [{ track: rawInput, artist: "" }];
+            $("customTrackInput").value = rawInput;
+            $("customArtistInput").value = "";
+            $("refineSearchBox").classList.remove("hidden");
+            setProgress(true, `搜尋「${rawInput}」嘅現成歌詞...`, 40);
+          }
+
+          const results = await searchLyricsOnline(candidates, authorHints);
+          state.candidates = results;
+
+          if (!results.length) {
+            state.selectedCandidateId = null;
+            state.lines = [];
+            state.hasSynced = false;
+            renderAltResults();
+            renderLyrics();
+
+            // YouTube 歌詞庫冇結果 → 直接自動接力去 AI 聽歌
+            if (!customOverride && videoId) {
+              await autoTranscribeFromUrl(`https://www.youtube.com/watch?v=${videoId}`, {
+                title: ytMeta.title,
+                artist: ytMeta.author,
+                keepEmbed: true,
+                progressLabel: "歌詞庫暫無現成版本，自動無縫轉入 AI 聽歌辨識中..."
+              });
+              return;
+            }
+
+            state.lyricsSource = "未搵到現成歌詞";
+            state.translationEngine = "—";
+            updateMetaUI();
+            setProgress(false);
+            setBanner(
+              "searchAlert",
+              true,
+              "amber",
+              "暫時搵唔到呢個歌名嘅現成歌詞",
+              "可以直接貼上歌曲連結（Suno／Udio／MP3／YouTube）讓 AI 自動聽歌，或者改用「上傳音檔／手動貼上歌詞」。",
+              [
+                { label: "上傳音檔／錄音", cls: "btn-amber", onClick: () => switchTab("ai") },
+                { label: "手動貼上歌詞", onClick: () => switchTab("manual") }
+              ]
+            );
+            return;
+          }
+
+          const chosen = results[0];
+          state.selectedCandidateId = chosen.id;
+          loadCandidateLyrics(chosen);
+          renderAltResults();
+          updateMetaUI();
+          renderLyrics();
+
+          state.isBusy = false;
+          await runTranslation();
+        } catch (err) {
+          console.error(err);
+          setProgress(false);
+          setBanner("searchAlert", true, "rose", "處理期間發生錯誤", err.message || "請稍後再試。");
+        } finally {
+          state.isBusy = false;
+          $("searchBtn").disabled = false;
+          $("retrySearchBtn").disabled = false;
+          updateMetaUI();
+        }
+      }
+
+      // ---------- AI Audio Upload & Recording ----------
+      function getNormalizedAudioMime(file) {
+        const name = (file.name || "").toLowerCase();
+        if (name.endsWith(".mp3")) return "audio/mpeg";
+        if (name.endsWith(".wav")) return "audio/wav";
+        if (name.endsWith(".m4a")) return "audio/mp4";
+        if (name.endsWith(".aac")) return "audio/aac";
+        if (name.endsWith(".ogg")) return "audio/ogg";
+        if (name.endsWith(".flac")) return "audio/flac";
+        if (name.endsWith(".webm")) return "audio/webm";
+        const t = (file.type || "").toLowerCase();
+        if (t === "audio/x-m4a" || t === "audio/mp4a-latm") return "audio/mp4";
+        if (t === "audio/mp3") return "audio/mpeg";
+        return t || "audio/mpeg";
+      }
+
+      function setAudioFile(blob, name, mime) {
+        const usingProxy = getConfig().useProxy;
+        if (usingProxy && blob.size > 4.2 * 1024 * 1024) {
+          showToast("經 Netlify 代理上傳音檔建議 4MB 以內（base64 請求上限）；大檔建議先壓縮 MP3 或改貼公開音訊連結。", "warning", 6500);
+        } else if (!usingProxy && blob.size > 19 * 1024 * 1024) {
+          showToast("音檔超過 19MB，Gemini API 直接上傳有機會失敗，建議轉細啲嘅 MP3/M4A 或只剪 2–3 分鐘。", "warning", 6000);
+        }
+        state.audioBlob = blob;
+        state.audioName = name;
+        state.audioMime = mime;
+        const info = $("audioFileInfo");
+        info.classList.remove("hidden");
+        info.innerHTML = `<span class="file-pill">🎵 ${escapeHtml(name)} (${(blob.size / 1024 / 1024).toFixed(2)} MB)</span>`;
+        $("clearAudioBtn").classList.remove("hidden");
+        updateTranscribeBtnState();
+      }
+
+      function escapeHtml(s) {
+        return (s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+
+      function blobToBase64(blob) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const res = String(reader.result || "");
+            resolve(res.includes(",") ? res.split(",")[1] : res);
+          };
+          reader.onerror = () => reject(new Error("無法讀取音檔"));
+          reader.readAsDataURL(blob);
+        });
+      }
+
+      async function startRecording() {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          state.recordStream = stream;
+          state.recordChunks = [];
+
+          const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+            ? "audio/webm;codecs=opus"
+            : (MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "audio/webm");
+
+          const rec = new MediaRecorder(stream, { mimeType: mime });
+          state.mediaRecorder = rec;
+          rec.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) state.recordChunks.push(e.data);
+          };
+          rec.onstop = () => {
+            const cleanMime = mime.split(";")[0];
+            const ext = cleanMime.includes("mp4") ? "m4a" : "webm";
+            const blob = new Blob(state.recordChunks, { type: cleanMime });
+            setAudioFile(blob, `錄音_${new Date().toISOString().slice(11, 19).replace(/:/g, "")}.${ext}`, cleanMime);
+            stopVisualizer();
+            stream.getTracks().forEach((t) => t.stop());
+            $("recordBtn").textContent = "重新錄音";
+            $("recordBtn").classList.remove("btn-danger");
+            $("recordBtn").classList.add("btn-amber");
+          };
+
+          rec.start();
+          state.recordStartTs = Date.now();
+          $("recordBtn").textContent = "停止錄音並保存";
+          $("recordBtn").classList.remove("btn-amber");
+          $("recordBtn").classList.add("btn-danger");
+
+          state.recordTimerId = setInterval(() => {
+            const sec = Math.floor((Date.now() - state.recordStartTs) / 1000);
+            $("recordTimer").textContent = `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+          }, 500);
+
+          startVisualizer(stream);
+        } catch (err) {
+          showToast(`無法啟動麥克風：${err.message}`, "error", 5000);
+        }
+      }
+
+      function stopRecording() {
+        if (state.mediaRecorder && state.mediaRecorder.state !== "inactive") {
+          state.mediaRecorder.stop();
+        }
+        if (state.recordTimerId) {
+          clearInterval(state.recordTimerId);
+          state.recordTimerId = null;
+        }
+      }
+
+      function startVisualizer(stream) {
+        const canvas = $("waveCanvas");
+        const ctx = canvas.getContext("2d");
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        state.audioCtx = audioCtx;
+        const src = audioCtx.createMediaStreamSource(stream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 128;
+        src.connect(analyser);
+        const buf = new Uint8Array(analyser.frequencyBinCount);
+
+        function draw() {
+          state.rafId = requestAnimationFrame(draw);
+          analyser.getByteFrequencyData(buf);
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          const barW = canvas.width / buf.length;
+          for (let i = 0; i < buf.length; i++) {
+            const h = (buf[i] / 255) * (canvas.height - 6);
+            ctx.fillStyle = "#f59e0b";
+            ctx.fillRect(i * barW, (canvas.height - h) / 2, Math.max(2, barW - 2), Math.max(2, h));
+          }
+        }
+        draw();
+      }
+
+      function stopVisualizer() {
+        if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
+        if (state.audioCtx) { state.audioCtx.close().catch(() => {}); state.audioCtx = null; }
+        const canvas = $("waveCanvas");
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+
+      async function handleAiTranscribeAndTranslate() {
+        if (!state.audioBlob || state.isBusy) return;
+        const cfg = getConfig();
+        if (!cfg.hasAI) {
+          showToast("請先喺 Netlify 後端或設定視窗接通 Gemini API！", "warning", 5000);
+          openSettingsModal();
+          return;
+        }
+        if (cfg.useProxy && state.audioBlob.size > 4.2 * 1024 * 1024) {
+          showToast("經 Netlify 代理直接上傳音檔建議喺 4MB 以內（base64 編碼後有請求大小限制）；如檔案較大，建議壓縮 MP3 或改貼公開音訊連結。", "warning", 7000);
+          return;
+        }
+
+        const targetCode = $("targetLang").value;
+        const targetName = LANG_LABELS[targetCode]?.name || targetCode;
+        const styleDesc = STYLE_LABELS[$("transStyle").value] || STYLE_LABELS.natural;
+        const wantRoman = $("showRoman").checked;
+
+        state.isBusy = true;
+        updateTranscribeBtnState();
+        setBanner("transBanner", false);
+        setProgress(true, "讀取音檔並傳送俾 Gemini AI 聆聽...", 25);
+
+        try {
+          const b64 = await blobToBase64(state.audioBlob);
+          setProgress(true, "Gemini AI 正在專心聽歌辨識歌詞並翻譯（約 15–45 秒）...", 60);
+
+          let parsed;
+          let modelUsed = cfg.model;
+
+          if (cfg.useProxy) {
+            const headers = { "Content-Type": "application/json" };
+            if (cfg.accessPassword) headers["X-Access-Password"] = cfg.accessPassword;
+            const res = await fetchWithTimeout(cfg.effectiveProxyUrl, {
+              method: "POST",
+              headers,
+              body: JSON.stringify({
+                action: "transcribe_audio",
+                audioBase64: b64,
+                mimeType: state.audioMime || "audio/mpeg",
+                targetLangName: targetName,
+                styleDesc,
+                wantRoman,
+                model: cfg.model
+              })
+            }, 90000);
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              if (res.status === 401 && data.code === "UNAUTHORIZED") {
+                openSettingsModal({ focusPassword: true, message: data.error });
+              }
+              throw new Error(data.error || `HTTP ${res.status}`);
+            }
+            parsed = data;
+            if (data.model) {
+              modelUsed = data.model;
+              state.backend.activeModel = data.model;
+            }
+          } else {
+            const prompt = `Listen carefully to this song audio (it may be an AI-generated song with backing music/drums).\nTranscribe the sung vocals line by line accurately in the original sung language, ignoring instrumental-only sections.\nThen translate each line into ${targetName}.\nStyle requirement: ${styleDesc}\n${wantRoman ? "Provide helpful romanization of the TRANSLATED text when target language uses non-Latin script." : "Set romanization to empty string."}\nReturn strict JSON: {"detectedLanguage":"string","lines":[{"time":"mm:ss","original":"string","translation":"string","romanization":"string"}]}`;
+            const rawOut = await callGemini({
+              parts: [
+                { inlineData: { mimeType: state.audioMime || "audio/mpeg", data: b64 } },
+                { text: prompt }
+              ],
+              systemText: "You are an expert audio transcriber and multilingual song lyricist.",
+              jsonMode: true,
+              temperature: 0.2
+            });
+            parsed = extractJsonFromText(rawOut);
+          }
+
+          applyAiLinesResult({
+            lines: parsed.lines,
+            detectedLanguage: parsed.detectedLanguage,
+            title: state.audioName.replace(/\.[^.]+$/, ""),
+            artist: "AI 聽歌辨識",
+            source: "Gemini AI 聽歌轉錄",
+            modelUsed,
+            keepEmbed: false
+          });
+          setProgress(true, "AI 聽歌與翻譯完成！", 100);
+          setTimeout(() => setProgress(false), 700);
+          showToast(`成功聽出 ${state.lines.length} 句歌詞並完成翻譯！`, "success");
+        } catch (err) {
+          console.error(err);
+          setProgress(false);
+          setBanner("transBanner", true, "rose", "AI 聽歌辨識失敗", err.message);
+          showToast(err.message, "error", 6500);
+        } finally {
+          state.isBusy = false;
+          updateTranscribeBtnState();
+          updateMetaUI();
+        }
+      }
+
+      // ---------- Settings Modal ----------
+      function openSettingsModal(rawOpts) {
+        const opts = (rawOpts && typeof rawOpts === "object" && !(rawOpts instanceof Event)) ? rawOpts : {};
+        const cfg = getConfig();
+        $("apiKeyInput").value = cfg.apiKey;
+        $("accessPasswordInput").value = cfg.accessPassword;
+        $("modelSelect").value = cfg.modelSel;
+        $("customModelInput").value = cfg.customModel;
+        $("customModelInput").classList.toggle("hidden", cfg.modelSel !== "custom");
+        $("proxyUrlInput").value = cfg.proxyUrl;
+
+        const card = $("backendStatusCard");
+        const stTitle = $("backendStatusTitle");
+        const stDesc = $("backendStatusDesc");
+        if (state.backend.configured) {
+          card.className = "banner banner-sky";
+          card.style.cssText = "margin-top: 0; margin-bottom: 16px; border-color: var(--accent-border); background: var(--accent-soft); color: #a7f3d0;";
+          stTitle.textContent = "Netlify 後端代理已啟用（免填 API Key · 免開 VPN）";
+          stDesc.textContent = `目前有效模型：${state.backend.activeModel || "自動偵測"}${state.backend.requiresPassword ? "｜已啟用存取密碼保護" : "｜未設存取密碼"}${state.backend.hasAudioExtractor ? "｜已接外部 yt-dlp" : ""}`;
+          $("advancedApiDetails").open = false;
+        } else {
+          card.className = "banner banner-sky";
+          card.style.cssText = "margin-top: 0; margin-bottom: 16px;";
+          stTitle.textContent = "未偵測到已設定嘅 Netlify 後端環境變數";
+          stDesc.textContent = "喺 Netlify 後台加入 GEMINI_API_KEY 並重新部署即可免 VPN、免填 Key 直接用；或者展開下面「進階備用」暫時填入本機 Key。";
+          $("advancedApiDetails").open = true;
+        }
+
+        const box = $("testResultBox");
+        if (opts.message) {
+          box.className = "banner banner-amber";
+          box.style.cssText = "margin-bottom: 14px;";
+          $("testResultText").textContent = opts.message;
+          box.classList.remove("hidden");
+        } else {
+          box.classList.add("hidden");
+        }
+
+        $("settingsModal").classList.add("open");
+        if (opts.focusPassword) {
+          setTimeout(() => $("accessPasswordInput").focus(), 80);
+        }
+      }
+
+      function closeSettingsModal() {
+        $("settingsModal").classList.remove("open");
+      }
+
+      function saveSettings() {
+        localStorage.setItem(STORAGE_KEYS.apiKey, $("apiKeyInput").value.trim());
+        localStorage.setItem(STORAGE_KEYS.accessPassword, $("accessPasswordInput").value);
+        localStorage.setItem(STORAGE_KEYS.model, $("modelSelect").value);
+        localStorage.setItem(STORAGE_KEYS.customModel, $("customModelInput").value.trim());
+        localStorage.setItem(STORAGE_KEYS.proxyUrl, $("proxyUrlInput").value.trim());
+        updateEngineUI();
+        closeSettingsModal();
+        checkBackendHealth();
+        showToast("設定已儲存於本機瀏覽器。", "success");
+      }
+
+      async function testApiConnection() {
+        const key = $("apiKeyInput").value.trim();
+        const pwd = $("accessPasswordInput").value;
+        const modelSel = $("modelSelect").value;
+        const model = modelSel === "custom" ? ($("customModelInput").value.trim() || "gemini-3.5-flash-lite") : modelSel;
+        const customProxy = $("proxyUrlInput").value.trim();
+        const targetProxy = customProxy || (state.backend.configured ? DEFAULT_PROXY_URL : "");
+        const box = $("testResultBox");
+        const txt = $("testResultText");
+
+        if (!targetProxy && !key) {
+          box.className = "banner banner-amber";
+          box.style.cssText = "margin-bottom: 14px;";
+          txt.textContent = "尚未偵測到 Netlify 後端，請先設定環境變數或喺進階備用填入 API Key。";
+          box.classList.remove("hidden");
+          return;
+        }
+
+        box.className = "banner banner-sky";
+        box.style.cssText = "margin-bottom: 14px;";
+        txt.textContent = "測試連線中...";
+        box.classList.remove("hidden");
+
+        try {
+          let activeModel = model;
+          if (targetProxy) {
+            const headers = { "Content-Type": "application/json" };
+            if (pwd) headers["X-Access-Password"] = pwd;
+            const res = await fetchWithTimeout(targetProxy, {
+              method: "POST",
+              headers,
+              body: JSON.stringify({ action: "ping", model })
+            }, 20000);
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+            activeModel = data.model || model;
+          } else {
+            const res = await fetchWithTimeout(
+              `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Reply strictly with: OK" }] }] })
+              },
+              15000
+            );
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+          }
+
+          box.className = "banner banner-sky";
+          box.style.cssText = "margin-bottom: 14px; border-color: var(--accent-border); background: var(--accent-soft); color: #a7f3d0;";
+          txt.textContent = targetProxy
+            ? `連線成功！Netlify 後端免 VPN 代理運作正常（實際使用模型：${activeModel}），記得撳「儲存設定」。`
+            : `本機直連成功！模型 ${activeModel} 已就緒，記得撳「儲存設定」。`;
+        } catch (err) {
+          box.className = "banner banner-rose";
+          box.style.cssText = "margin-bottom: 14px;";
+          txt.textContent = `測試失敗：${err.message}`;
+        }
+      }
+
+      // ---------- Wire Events ----------
+      function init() {
+        // Restore target language preference (default Thai)
+        const savedLang = localStorage.getItem(STORAGE_KEYS.targetLang);
+        if (savedLang && LANG_LABELS[savedLang]) $("targetLang").value = savedLang;
+
+        // Auto-migrate legacy default model in localStorage
+        if (localStorage.getItem(STORAGE_KEYS.model) === "gemini-2.5-flash") {
+          localStorage.setItem(STORAGE_KEYS.model, "gemini-3.5-flash-lite");
+        }
+
+        updateEngineUI();
+        updateMetaUI();
+        checkBackendHealth();
+
+        $("tabYoutube").addEventListener("click", () => switchTab("youtube"));
+        $("tabAiAudio").addEventListener("click", () => switchTab("ai"));
+        $("tabManual").addEventListener("click", () => switchTab("manual"));
+
+        $("engineBtn").addEventListener("click", openSettingsModal);
+        $("openSettingsLink").addEventListener("click", openSettingsModal);
+        $("aiNoticeKeyBtn").addEventListener("click", openSettingsModal);
+        $("closeSettingsBtn").addEventListener("click", closeSettingsModal);
+        $("settingsModal").addEventListener("click", (e) => { if (e.target === $("settingsModal")) closeSettingsModal(); });
+        $("saveSettingsBtn").addEventListener("click", saveSettings);
+        $("testApiBtn").addEventListener("click", testApiConnection);
+        $("clearApiBtn").addEventListener("click", () => {
+          $("apiKeyInput").value = "";
+          $("accessPasswordInput").value = "";
+          $("proxyUrlInput").value = "";
+          localStorage.removeItem(STORAGE_KEYS.apiKey);
+          localStorage.removeItem(STORAGE_KEYS.accessPassword);
+          localStorage.removeItem(STORAGE_KEYS.proxyUrl);
+          updateEngineUI();
+          showToast("已清除本機儲存嘅設定。", "info");
+        });
+        $("togglePwdVisBtn").addEventListener("click", () => {
+          const inp = $("accessPasswordInput");
+          const isPwd = inp.type === "password";
+          inp.type = isPwd ? "text" : "password";
+          $("togglePwdVisBtn").textContent = isPwd ? "隱藏" : "顯示";
+        });
+        $("toggleKeyVisBtn").addEventListener("click", () => {
+          const inp = $("apiKeyInput");
+          const isPwd = inp.type === "password";
+          inp.type = isPwd ? "text" : "password";
+          $("toggleKeyVisBtn").textContent = isPwd ? "隱藏" : "顯示";
+        });
+        $("modelSelect").addEventListener("change", () => {
+          $("customModelInput").classList.toggle("hidden", $("modelSelect").value !== "custom");
+        });
+
+        // Search
+        $("searchBtn").addEventListener("click", () => handleYouTubeSearch(null));
+        $("youtubeInput").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") handleYouTubeSearch(null);
+        });
+        document.querySelectorAll(".chip[data-url]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            $("youtubeInput").value = btn.dataset.url;
+            handleYouTubeSearch(null);
+          });
+        });
+        $("retrySearchBtn").addEventListener("click", () => {
+          const track = $("customTrackInput").value.trim();
+          const artist = $("customArtistInput").value.trim();
+          if (!track) { showToast("請先輸入歌名", "warning"); return; }
+          handleYouTubeSearch({ track, artist });
+        });
+
+        // Audio dropzone & mic
+        const dz = $("dropzone");
+        dz.addEventListener("click", () => $("audioFileInput").click());
+        dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("dragover"); });
+        dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+        dz.addEventListener("drop", (e) => {
+          e.preventDefault();
+          dz.classList.remove("dragover");
+          const file = e.dataTransfer?.files?.[0];
+          if (file) setAudioFile(file, file.name, getNormalizedAudioMime(file));
+        });
+        $("audioFileInput").addEventListener("change", (e) => {
+          const file = e.target.files?.[0];
+          if (file) setAudioFile(file, file.name, getNormalizedAudioMime(file));
+        });
+        $("clearAudioBtn").addEventListener("click", () => {
+          state.audioBlob = null;
+          state.audioName = "";
+          state.audioMime = "";
+          $("audioFileInput").value = "";
+          $("audioFileInfo").classList.add("hidden");
+          $("clearAudioBtn").classList.add("hidden");
+          updateTranscribeBtnState();
+        });
+        $("recordBtn").addEventListener("click", () => {
+          if (state.mediaRecorder && state.mediaRecorder.state === "recording") {
+            stopRecording();
+          } else {
+            startRecording();
+          }
+        });
+        $("transcribeBtn").addEventListener("click", handleAiTranscribeAndTranslate);
+
+        // Manual paste
+        $("translateManualBtn").addEventListener("click", async () => {
+          const txt = $("manualLyricsInput").value.trim();
+          if (!txt) { showToast("請先貼上歌詞內容！", "warning"); return; }
+          state.videoId = null;
+          renderYouTubeEmbed(null);
+          state.title = $("manualTitleInput").value.trim() || "手動輸入歌詞";
+          state.artist = $("manualArtistInput").value.trim() || "手動貼上";
+          state.lyricsSource = "手動貼上";
+          state.candidates = [];
+          const parsed = parseLyricsToLines(txt, true);
+          state.lines = parsed.lines;
+          state.hasSynced = parsed.hasTs;
+          renderAltResults();
+          updateMetaUI();
+          renderLyrics();
+          await runTranslation();
+        });
+
+        // Settings change
+        $("targetLang").addEventListener("change", () => {
+          localStorage.setItem(STORAGE_KEYS.targetLang, $("targetLang").value);
+          updateMetaUI();
+        });
+        $("showRoman").addEventListener("change", renderLyrics);
+        $("showTs").addEventListener("change", renderLyrics);
+        $("retranslateBtn").addEventListener("click", runTranslation);
+
+        // View mode
+        $("viewStacked").addEventListener("click", () => {
+          state.viewMode = "stacked";
+          $("viewStacked").classList.add("active");
+          $("viewSide").classList.remove("active");
+          renderLyrics();
+        });
+        $("viewSide").addEventListener("click", () => {
+          state.viewMode = "side";
+          $("viewSide").classList.add("active");
+          $("viewStacked").classList.remove("active");
+          renderLyrics();
+        });
+
+        // Edit modal
+        $("editLyricsBtn").addEventListener("click", () => {
+          $("editLyricsArea").value = state.lines.map((l) => l.original).join("\n");
+          $("editModal").classList.add("open");
+        });
+        const closeEdit = () => $("editModal").classList.remove("open");
+        $("closeEditBtn").addEventListener("click", closeEdit);
+        $("cancelEditBtn").addEventListener("click", closeEdit);
+        $("editModal").addEventListener("click", (e) => { if (e.target === $("editModal")) closeEdit(); });
+        $("applyEditBtn").addEventListener("click", async () => {
+          const txt = $("editLyricsArea").value.trim();
+          if (!txt) { showToast("歌詞唔可以留空", "warning"); return; }
+          const parsed = parseLyricsToLines(txt, false);
+          state.lines = parsed.lines;
+          state.hasSynced = false;
+          closeEdit();
+          renderLyrics();
+          await runTranslation();
+        });
+
+        // Copy / Download
+        $("copyBothBtn").addEventListener("click", () => copyText(buildExportText("both"), "雙語歌詞"));
+        $("copyTransBtn").addEventListener("click", () => copyText(buildExportText("trans"), "譯文歌詞"));
+        $("copyOrigBtn").addEventListener("click", () => copyText(buildExportText("orig"), "原文歌詞"));
+        $("downloadTxtBtn").addEventListener("click", () => {
+          const safe = (state.title || "lyrics").replace(/[\\/:*?"<>|]/g, "_").slice(0, 60);
+          downloadFile(buildExportText("both"), `${safe}_${$("targetLang").value}.txt`);
+          showToast("已下載 TXT 歌詞檔！", "success");
+        });
+        $("downloadLrcBtn").addEventListener("click", () => {
+          const safe = (state.title || "lyrics").replace(/[\\/:*?"<>|]/g, "_").slice(0, 60);
+          const lrc = state.lines.filter((l) => !l.isBlank).map((l) => {
+            const tag = l.timeTag || "[00:00]";
+            return `${tag}${l.original}${l.translation ? " / " + l.translation : ""}`;
+          }).join("\n");
+          downloadFile(lrc, `${safe}_${$("targetLang").value}.lrc`);
+          showToast("已下載雙語 LRC 時間軸檔！", "success");
+        });
+      }
+
+      document.addEventListener("DOMContentLoaded", init);
+    })();
+  </script>
+</body>
+</html>
